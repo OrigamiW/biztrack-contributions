@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Order ledger · BizTrack</title>
+  <link rel="stylesheet" href="ledger.css">
+  <script type="module" src="src/ledger.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to ledger</a>
+  <header><strong><span aria-hidden="true">▥</span> BizTrack</strong>
+    <button id="guide">Keyboard guide</button></header>
+  <aside hidden id="help" aria-label="Keyboard guide">
+    <button id="close">Close</button>
+    <h2>Keyboard guide</h2>
+    <p>Tab moves between controls. Press Enter or Space to sort a column or remove an order. Escape closes this guide and returns to the guide button.</p>
+  </aside>
+  <main id="main">
+    <div class="heading"><div><small>SALES / SAMPLE STORE</small><h1>Order ledger</h1></div>
+    <button id="reset">Reset sample</button></div>
+    <dl>
+      <div><dt>Order revenue</dt><dd id="revenue"></dd></div>
+      <div><dt>Merchandise</dt><dd id="merch"></dd></div>
+      <div><dt>Shipping &amp; tax</dt><dd id="extras"></dd></div>
+    </dl>
+    <section>
+      <h2>Orders</h2>
+      <p>Revenue includes shipping and tax. Sales by category count the products alone.</p>
+      <form id="add">
+        <label>Product<select id="product"></select></label>
+        <label>Quantity<input type="number" min="1" max="99" step="1" value="2" id="quantity" required></label>
+        <label>Shipping ($)<input type="number" min="0" max="999" step="0.01" value="3" id="shipping" required></label>
+        <label>Tax ($)<input type="number" min="0" max="999" step="0.01" value="1" id="tax" required></label>
+        <button class="primary" id="submit">Add order</button>
+      </form>
+      <div class="scroll">
+        <table aria-label="Orders">
+          <thead><tr><th scope="col" id="byID"></th><th scope="col">Product</th><th scope="col">Qty</th><th id="byTotal" scope="col"></th><th scope="col">Remove</th></tr></thead>
+          <tbody id="lines"></tbody>
+        </table>
+      </div>
+      <p role="status" id="message">Order 1001 links to the cap by its saved name.</p>
+    </section>
+    <section>
+      <h2>Products</h2>
+      <p>Remove a product’s orders before deleting it from the catalog.</p>
+      <div class="scroll">
+        <table aria-label="Products and sales by category">
+          <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Sold</th><th scope="col">Sales</th><th scope="col">Delete</th></tr></thead>
+          <tbody id="stock"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
