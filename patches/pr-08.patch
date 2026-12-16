@@ -1,0 +1,968 @@
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000000000000000000000000000000000000..30517adf4dbacd01b8ad2076ae6c30c9cc211f8c
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,3 @@
++﻿node_modules/
++
++node_modules/
+diff --git a/i18n.js b/i18n.js
+index 9895f93737d462636801a0114706a3a8dc10f53a..589386ac242c0dc5320d150bece949c69775a4d2 100644
+--- a/i18n.js
++++ b/i18n.js
+@@ -38,6 +38,7 @@ const resources = {
+             delete: "Delete",
+             duplicateProductId: "Product ID already exists. Please use a unique ID.",
+             duplicateOrderId: "Order ID already exists. Please use a unique ID.",
++            productLinkedToOrders: "This product is linked to existing orders and cannot be deleted.",
+             privacyPolicy: "Privacy Policy",
+ 
+             addProduct: "Add Product",
+@@ -214,6 +215,7 @@ const resources = {
+             delete: "删除",
+             duplicateProductId: "产品编号已存在，请使用唯一编号。",
+             duplicateOrderId: "订单编号已存在，请使用唯一编号。",
++            productLinkedToOrders: "该产品已关联现有订单，无法删除。",
+             privacyPolicy: "隐私政策",
+ 
+             addProduct: "添加产品",
+diff --git a/orders.js b/orders.js
+index 6b095e8c0869e39c49bc4f915861960028d1cf25..745e06eb6188af32e3bdbf25e404dc8dab4dc8fe 100644
+--- a/orders.js
++++ b/orders.js
+@@ -58,79 +58,151 @@ function translateOrderStatus(status) {
+ 
+     return statusTranslations[status] ? t(statusTranslations[status]) : status;
+ }
++const DEFAULT_PRODUCTS = [
++    { prodID: "PD001", prodName: "Baseball caps", prodDesc: "Peace embroidered cap", prodCat: "Hats", prodPrice: 25.00, prodSold: 0 },
++    { prodID: "PD002", prodName: "Water bottles", prodDesc: "Floral lotus printed bottle", prodCat: "Drinkware", prodPrice: 48.50, prodSold: 0 },
++    { prodID: "PD003", prodName: "Sweatshirts", prodDesc: "Palestine sweater", prodCat: "Clothing", prodPrice: 17.50, prodSold: 0 },
++    { prodID: "PD004", prodName: "Posters", prodDesc: "Vibes printed poster", prodCat: "Home decor", prodPrice: 12.00, prodSold: 0 },
++    { prodID: "PD005", prodName: "Pillow cases", prodDesc: "Morrocan print pillow case", prodCat: "Accessories", prodPrice: 17.00, prodSold: 0 }
++];
+ 
+-window.onload = function () {
+-    // Load products
++const DEFAULT_ORDER_PRODUCT_IDS = {
++    "1001": "PD001",
++    "1002": "PD002",
++    "1003": "PD003",
++    "1004": "PD004",
++    "1005": "PD005"
++};
++
++function createDefaultOrder(orderID, orderDate, productID, qtyBought, shipping, taxes, orderStatus) {
++    const product = DEFAULT_PRODUCTS.find(item => item.prodID === productID);
++    const itemPrice = product ? Number(product.prodPrice) : 0;
++
++    return {
++        orderID,
++        orderDate,
++        productID,
++        itemName: product ? product.prodName : "",
++        itemPrice,
++        qtyBought,
++        shipping,
++        taxes,
++        orderTotal: (itemPrice * qtyBought) + shipping + taxes,
++        orderStatus
++    };
++}
++
++const DEFAULT_ORDERS = [
++    createDefaultOrder("1001", "2024-01-05", "PD001", 2, 2.50, 9.00, "Pending"),
++    createDefaultOrder("1002", "2024-03-05", "PD002", 3, 3.50, 6.00, "Processing"),
++    createDefaultOrder("1003", "2024-02-05", "PD003", 4, 2.50, 2.00, "Shipped"),
++    createDefaultOrder("1004", "2023-01-05", "PD004", 1, 2.50, 19.00, "Delivered"),
++    createDefaultOrder("1005", "2024-01-15", "PD005", 2, 3.90, 4.00, "Pending")
++];
++
++function loadProducts() {
+     const storedProducts = localStorage.getItem("bizTrackProducts");
++
+     if (storedProducts) {
+-        products = JSON.parse(storedProducts);
++        try {
++            return JSON.parse(storedProducts);
++        } catch (error) {
++            console.warn("Invalid product data in localStorage. Resetting products.", error);
++        }
+     }
+ 
+-    // Load orders
++    localStorage.setItem("bizTrackProducts", JSON.stringify(DEFAULT_PRODUCTS));
++    return DEFAULT_PRODUCTS.map(product => ({ ...product }));
++}
++
++function loadOrders() {
+     const storedOrders = localStorage.getItem("bizTrackOrders");
++
+     if (storedOrders) {
+-        orders = JSON.parse(storedOrders);
+-    } else {
+-        orders = [
+-            {
+-                orderID: "1001",
+-                orderDate: "2024-01-05",
+-                itemName: "Baseball caps",
+-                itemPrice: 25.00,
+-                qtyBought: 2,
+-                shipping: 2.50,
+-                taxes: 9.00,
+-                orderTotal: 61.50,
+-                orderStatus: "Pending"
+-            },
+-            {
+-                orderID: "1002",
+-                orderDate: "2024-03-05",
+-                itemName: "Water bottles",
+-                itemPrice: 17.00,
+-                qtyBought: 3,
+-                shipping: 3.50,
+-                taxes: 6.00,
+-                orderTotal: 60.50,
+-                orderStatus: "Processing"
+-            },
+-            {
+-                orderID: "1003",
+-                orderDate: "2024-02-05",
+-                itemName: "Tote bags",
+-                itemPrice: 20.00,
+-                qtyBought: 4,
+-                shipping: 2.50,
+-                taxes: 2.00,
+-                orderTotal: 84.50,
+-                orderStatus: "Shipped"
+-            },
+-            {
+-                orderID: "1004",
+-                orderDate: "2023-01-05",
+-                itemName: "Canvas prints",
+-                itemPrice: 55.00,
+-                qtyBought: 1,
+-                shipping: 2.50,
+-                taxes: 19.00,
+-                orderTotal: 76.50,
+-                orderStatus: "Delivered"
+-            },
+-            {
+-                orderID: "1005",
+-                orderDate: "2024-01-15",
+-                itemName: "Beanies",
+-                itemPrice: 15.00,
+-                qtyBought: 2,
+-                shipping: 3.90,
+-                taxes: 4.00,
+-                orderTotal: 37.90,
+-                orderStatus: "Pending"
+-            },
+-        ];
+-
+-        localStorage.setItem("bizTrackOrders", JSON.stringify(orders));
++        try {
++            return JSON.parse(storedOrders);
++        } catch (error) {
++            console.warn("Invalid order data in localStorage. Resetting orders.", error);
++        }
++    }
++
++    localStorage.setItem("bizTrackOrders", JSON.stringify(DEFAULT_ORDERS));
++    return DEFAULT_ORDERS.map(order => ({ ...order }));
++}
++
++function saveOrders() {
++    localStorage.setItem("bizTrackOrders", JSON.stringify(orders));
++}
++
++function saveProducts() {
++    localStorage.setItem("bizTrackProducts", JSON.stringify(products));
++}
++
++function findProductForOrder(order) {
++    if (order.productID) {
++        const product = products.find(item => item.prodID === order.productID);
++        if (product) return product;
+     }
++
++    const mappedProductID = DEFAULT_ORDER_PRODUCT_IDS[order.orderID];
++    if (mappedProductID) {
++        const mappedProduct = products.find(item => item.prodID === mappedProductID);
++        if (mappedProduct) return mappedProduct;
++    }
++
++    return products.find(item =>
++        item.prodName.toLowerCase() === String(order.itemName || "").toLowerCase()
++    );
++}
++
++function normaliseOrdersWithProducts() {
++    orders = orders.map(order => {
++        const product = findProductForOrder(order);
++        const qtyBought = Number(order.qtyBought) || 0;
++        const shipping = Number(order.shipping) || 0;
++        const taxes = Number(order.taxes) || 0;
++        const itemPrice = product ? Number(product.prodPrice) : Number(order.itemPrice) || 0;
++
++        return {
++            ...order,
++            productID: product ? product.prodID : order.productID || "",
++            itemName: product ? product.prodName : order.itemName,
++            itemPrice,
++            qtyBought,
++            shipping,
++            taxes,
++            orderTotal: (itemPrice * qtyBought) + shipping + taxes
++        };
++    });
++
++    saveOrders();
++}
++
++function syncProductSalesFromOrders() {
++    const soldByProduct = new Map(products.map(product => [product.prodID, 0]));
++
++    orders.forEach(order => {
++        if (!order.productID) return;
++
++        const quantity = Number(order.qtyBought) || 0;
++        const currentQuantity = soldByProduct.get(order.productID) || 0;
++        soldByProduct.set(order.productID, currentQuantity + quantity);
++    });
++
++    products = products.map(product => ({
++        ...product,
++        prodSold: soldByProduct.get(product.prodID) || 0
++    }));
++
++    saveProducts();
++}
++
++window.onload = function () {
++    products = loadProducts();
++    orders = loadOrders();
++
++    normaliseOrdersWithProducts();
++    syncProductSalesFromOrders();
+     populateProductSelect();
+     renderOrders(orders);
+ 
+@@ -144,29 +216,30 @@ window.onload = function () {
+ 
+ function populateProductSelect() {
+     const productSelect = document.getElementById("product-select");
+-    productSelect.innerHTML = `<option value="" disabled selected hidden>${t("chooseProduct")}</option>`;
++    productSelect.replaceChildren();
++
++    const placeholder = document.createElement("option");
++    placeholder.value = "";
++    placeholder.disabled = true;
++    placeholder.selected = true;
++    placeholder.hidden = true;
++    placeholder.textContent = t("chooseProduct");
++    productSelect.appendChild(placeholder);
+ 
+     products.forEach(product => {
+         const option = document.createElement("option");
+         option.value = product.prodID;
+-        option.textContent = `${product.prodName} - $${product.prodPrice.toFixed(2)}`;
++        option.textContent = `${product.prodName} - $${Number(product.prodPrice).toFixed(2)}`;
+         productSelect.appendChild(option);
+     });
+ 
+-    // Add event listener to update price when product is selected
+-    productSelect.addEventListener("change", function() {
++    productSelect.onchange = function() {
+         const selectedProductId = this.value;
+-        if (selectedProductId) {
+-            const selectedProduct = products.find(p => p.prodID === selectedProductId);
+-            if (selectedProduct) {
+-                document.getElementById("item-name").value = selectedProduct.prodName;
+-                document.getElementById("item-price").value = selectedProduct.prodPrice;
+-            }
+-        } else {
+-            document.getElementById("item-name").value = "";
+-            document.getElementById("item-price").value = "";
+-        }
+-    });
++        const selectedProduct = products.find(p => p.prodID === selectedProductId);
++
++        document.getElementById("item-name").value = selectedProduct ? selectedProduct.prodName : "";
++        document.getElementById("item-price").value = selectedProduct ? selectedProduct.prodPrice : "";
++    };
+ }
+ 
+ function addOrUpdate(event) {
+@@ -182,53 +255,48 @@ function addOrUpdate(event) {
+ 
+ function newOrder(event) {
+     event.preventDefault();
++
+     const orderID = document.getElementById("order-id").value;
+     const orderDate = document.getElementById("order-date").value;
+-    const itemName = document.getElementById("item-name").value;
+-    const itemPrice = parseFloat(document.getElementById("item-price").value);
+-    const qtyBought = parseInt(document.getElementById("qty-bought").value);
++    const productID = document.getElementById("product-select").value;
++    const selectedProduct = products.find(product => product.prodID === productID);
++    const qtyBought = parseInt(document.getElementById("qty-bought").value, 10);
+     const shipping = parseFloat(document.getElementById("shipping").value);
+     const taxes = parseFloat(document.getElementById("taxes").value);
+-    const orderTotal = ((itemPrice * qtyBought) + shipping + taxes);
+     const orderStatus = document.getElementById("order-status").value;
+-    const productSelect = document.getElementById("product-select").value;
++
++    if (!selectedProduct) {
++        alert(t("chooseProduct"));
++        return;
++    }
+ 
+     if (isDuplicateID(orderID, null)) {
+         alert(t("duplicateOrderId"));
+         return;
+     }
+ 
++    const itemPrice = Number(selectedProduct.prodPrice);
+     const order = {
+         orderID,
+         orderDate,
+-        itemName,
++        productID,
++        itemName: selectedProduct.prodName,
+         itemPrice,
+         qtyBought,
+         shipping,
+         taxes,
+-        orderTotal,
+-        orderStatus,
+-        productID: productSelect
+-
++        orderTotal: (itemPrice * qtyBought) + shipping + taxes,
++        orderStatus
+     };
+ 
+     orders.push(order);
+-    // Update product sales quantity
+-    updateProductSales(productSelect, qtyBought);
+-
++    saveOrders();
++    syncProductSalesFromOrders();
+     renderOrders(orders);
+-    localStorage.setItem("bizTrackOrders", JSON.stringify(orders));
+ 
+     document.getElementById("order-form").reset();
+ }
+ 
+-function updateProductSales(productID, quantity) {
+-    const productIndex = products.findIndex(p => p.prodID === productID);
+-    if (productIndex !== -1) {
+-        products[productIndex].prodSold += quantity;
+-        localStorage.setItem("bizTrackProducts", JSON.stringify(products));
+-    }
+-}
+ 
+ 
+ 
+@@ -284,6 +352,7 @@ function renderOrders(orders) {
+         orderRow.dataset.taxes = order.taxes;
+         orderRow.dataset.orderTotal = order.orderTotal;
+         orderRow.dataset.orderStatus = order.orderStatus;
++        orderRow.dataset.productID = order.productID || "";
+ 
+         const formattedPrice = typeof order.itemPrice === "number" ? `$${order.itemPrice.toFixed(2)}` : "";
+         const formattedShipping = typeof order.shipping === "number" ? `$${order.shipping.toFixed(2)}` : "";
+@@ -345,9 +414,13 @@ function displayRevenue() {
+ 
+ function editRow(orderID) {
+     const orderToEdit = orders.find(order => order.orderID === orderID);
++    if (!orderToEdit) return;
++
++    const productSelect = document.getElementById("product-select");
+ 
+     document.getElementById("order-id").value = orderToEdit.orderID;
+     document.getElementById("order-date").value = orderToEdit.orderDate;
++    productSelect.value = orderToEdit.productID || "";
+     document.getElementById("item-name").value = orderToEdit.itemName;
+     document.getElementById("item-price").value = orderToEdit.itemPrice;
+     document.getElementById("qty-bought").value = orderToEdit.qtyBought;
+@@ -366,16 +439,9 @@ function deleteOrder(orderID) {
+     const indexToDelete = orders.findIndex(order => order.orderID === orderID);
+ 
+     if (indexToDelete !== -1) {
+-        const orderToDelete = orders[indexToDelete];
+-        // Update product sales quantity by subtracting the deleted order's quantity
+-        if (orderToDelete.productID) {
+-            updateProductSales(orderToDelete.productID, -orderToDelete.qtyBought);
+-        }
+-
+         orders.splice(indexToDelete, 1);
+-
+-        localStorage.setItem("bizTrackOrders", JSON.stringify(orders));
+-
++        saveOrders();
++        syncProductSalesFromOrders();
+         renderOrders(orders);
+     }
+ }
+@@ -384,44 +450,38 @@ function updateOrder(orderID) {
+     const indexToUpdate = orders.findIndex(order => order.orderID === orderID);
+ 
+     if (indexToUpdate !== -1) {
+-        const oldOrder = orders[indexToUpdate];
+-
+-        const itemPrice = parseFloat(document.getElementById("item-price").value);
+-        const qtyBought = parseInt(document.getElementById("qty-bought").value);
++        const productID = document.getElementById("product-select").value;
++        const selectedProduct = products.find(product => product.prodID === productID);
++        const qtyBought = parseInt(document.getElementById("qty-bought").value, 10);
+         const shipping = parseFloat(document.getElementById("shipping").value);
+         const taxes = parseFloat(document.getElementById("taxes").value);
+-        const productSelect = document.getElementById("product-select").value;
++
++        if (!selectedProduct) {
++            alert(t("chooseProduct"));
++            return;
++        }
+ 
+         const updatedOrder = {
+             orderID: document.getElementById("order-id").value,
+             orderDate: document.getElementById("order-date").value,
+-            itemName: document.getElementById("item-name").value,
+-            itemPrice: itemPrice,
+-            qtyBought: qtyBought,
+-            shipping: shipping,
+-            taxes: taxes,
+-            orderTotal: ((itemPrice * qtyBought) + shipping + taxes),
+-            orderStatus: document.getElementById("order-status").value,
+-            productID: productSelect
+-
++            productID,
++            itemName: selectedProduct.prodName,
++            itemPrice: Number(selectedProduct.prodPrice),
++            qtyBought,
++            shipping,
++            taxes,
++            orderTotal: (Number(selectedProduct.prodPrice) * qtyBought) + shipping + taxes,
++            orderStatus: document.getElementById("order-status").value
+         };
+ 
+         if (isDuplicateID(updatedOrder.orderID, orderID)) {
+             alert(t("duplicateOrderId"));
+             return;
+         }
+-        // Update product sales quantity
+-        if (oldOrder.productID) {
+-            // Subtract old quantity
+-            updateProductSales(oldOrder.productID, -oldOrder.qtyBought);
+-        }
+-        // Add new quantity
+-        updateProductSales(productSelect, qtyBought);
+ 
+         orders[indexToUpdate] = updatedOrder;
+-
+-        localStorage.setItem("bizTrackOrders", JSON.stringify(orders));
+-
++        saveOrders();
++        syncProductSalesFromOrders();
+         renderOrders(orders);
+ 
+         document.getElementById("order-form").reset();
+@@ -584,4 +644,5 @@ window.escapeCsvCell = escapeCsvCell;
+ window.exportToCSV = exportToCSV;
+ window.formatOrderCsvValue = formatOrderCsvValue;
+ window.translateOrderStatus = translateOrderStatus;
+-window.populateProductSelect = populateProductSelect;
+\ No newline at end of file
++window.populateProductSelect = populateProductSelect;
++window.syncProductSalesFromOrders = syncProductSalesFromOrders;
+\ No newline at end of file
+diff --git a/products.html b/products.html
+index c1f411158614a0809316fba3809d01b8a982f4d2..dc6c8a488df72d3d52554bcc4eef8b1b43e8e651 100644
+--- a/products.html
++++ b/products.html
+@@ -154,7 +154,7 @@
+                         <input type="number" id="product-price" placeholder="$0.00" min="0.00" max="10000.00" step="0.01" required>
+ 
+                         <label for="product-sold"><b data-i18n="numberUnitsSoldLabel">Number of Units Sold:</b></label>
+-                        <input type="number" id="product-sold" placeholder="10" required>
++                        <input type="number" id="product-sold" placeholder="0" value="0" readonly required>
+                     </div>
+                 </div>
+ 
+diff --git a/products.js b/products.js
+index 4e093a6deddcde30c45e98b041fa2a5a00e0ed53..0e2624c09cc027bcb050fa56ffe4235afc0cebef 100644
+--- a/products.js
++++ b/products.js
+@@ -35,6 +35,9 @@ function openForm() {
+ 
+ function closeForm() {
+     document.getElementById("product-form").style.display = "none";
++    document.getElementById("product-id").disabled = false;
++    document.getElementById("submitBtn").textContent = t("add");
++    document.getElementById("submitBtn").dataset.mode = "add";
+ }
+ 
+ 
+@@ -82,6 +85,53 @@ function translateProductCategory(category) {
+ 
+     return productCategoryTranslations[category] ? t(productCategoryTranslations[category]) : category;
+ }
++function saveProducts() {
++    localStorage.setItem("bizTrackProducts", JSON.stringify(products));
++}
++
++function getLinkedOrders() {
++    const storedOrders = localStorage.getItem("bizTrackOrders");
++
++    if (!storedOrders) {
++        return [];
++    }
++
++    try {
++        return JSON.parse(storedOrders);
++    } catch (error) {
++        console.warn("Invalid order data in localStorage.", error);
++        return [];
++    }
++}
++
++function productHasLinkedOrders(prodID) {
++    return getLinkedOrders().some(order => order.productID === prodID);
++}
++
++function syncProductSalesFromOrders() {
++    const orders = getLinkedOrders();
++
++    if (orders.length === 0) {
++        return;
++    }
++
++    const soldByProduct = new Map(products.map(product => [product.prodID, 0]));
++
++    orders.forEach(order => {
++        if (!order.productID) return;
++
++        const quantity = Number(order.qtyBought) || 0;
++        const currentQuantity = soldByProduct.get(order.productID) || 0;
++        soldByProduct.set(order.productID, currentQuantity + quantity);
++    });
++
++    products = products.map(product => ({
++        ...product,
++        prodSold: soldByProduct.get(product.prodID) || 0
++    }));
++
++    saveProducts();
++}
+ 
+ function init() {
+     const storedProducts = localStorage.getItem("bizTrackProducts");
+@@ -134,6 +184,7 @@ function init() {
+         localStorage.setItem("bizTrackProducts", JSON.stringify(products));
+     }
+ 
++    syncProductSalesFromOrders();
+     renderProducts(products);
+ 
+     if (typeof i18next !== "undefined") {
+@@ -160,7 +211,7 @@ function newProduct(event) {
+     const prodDesc = document.getElementById("product-desc").value;
+     const prodCat = document.getElementById("product-cat").value;
+     const prodPrice = parseFloat(document.getElementById("product-price").value);
+-    const prodSold = parseInt(document.getElementById("product-sold").value);
++    const prodSold = 0;
+ 
+     if (isDuplicateID(prodID, null)) {
+         alert(t("duplicateProductId"));
+@@ -178,8 +229,8 @@ function newProduct(event) {
+ 
+     products.push(product);
+ 
++    saveProducts();
+     renderProducts(products);
+-    localStorage.setItem("bizTrackProducts", JSON.stringify(products));
+ 
+     document.getElementById("product-form").reset();
+ }
+@@ -264,6 +315,7 @@ function editRow(prodID) {
+     const productToEdit = products.find(product => product.prodID === prodID);
+ 
+     document.getElementById("product-id").value = productToEdit.prodID;
++    document.getElementById("product-id").disabled = true;
+     document.getElementById("product-name").value = productToEdit.prodName;
+     document.getElementById("product-desc").value = productToEdit.prodDesc;
+     document.getElementById("product-cat").value = productToEdit.prodCat;
+@@ -277,13 +329,16 @@ function editRow(prodID) {
+ }
+ 
+ function deleteProduct(prodID) {
++    if (productHasLinkedOrders(prodID)) {
++        alert(t("productLinkedToOrders"));
++        return;
++    }
++
+     const indexToDelete = products.findIndex(product => product.prodID === prodID);
+ 
+     if (indexToDelete !== -1) {
+         products.splice(indexToDelete, 1);
+-
+-        localStorage.setItem("bizTrackProducts", JSON.stringify(products));
+-
++        saveProducts();
+         renderProducts(products);
+     }
+ }
+@@ -293,26 +348,21 @@ function updateProduct(prodID) {
+ 
+     if (indexToUpdate !== -1) {
+         const updatedProduct = {
+-            prodID: document.getElementById("product-id").value,
++            prodID,
+             prodName: document.getElementById("product-name").value,
+             prodDesc: document.getElementById("product-desc").value,
+             prodCat: document.getElementById("product-cat").value,
+             prodPrice: parseFloat(document.getElementById("product-price").value),
+-            prodSold: parseInt(document.getElementById("product-sold").value),
++            prodSold: products[indexToUpdate].prodSold
+         };
+ 
+-        if (isDuplicateID(updatedProduct.prodID, prodID)) {
+-            alert(t("duplicateProductId"));
+-            return;
+-        }
+-
+         products[indexToUpdate] = updatedProduct;
+-
+-        localStorage.setItem("bizTrackProducts", JSON.stringify(products));
+-
++        syncProductSalesFromOrders();
++        saveProducts();
+         renderProducts(products);
+ 
+         document.getElementById("product-form").reset();
++        document.getElementById("product-id").disabled = false;
+         document.getElementById("submitBtn").textContent = t("add");
+         document.getElementById("submitBtn").dataset.mode = "add";
+     }
+@@ -470,4 +520,6 @@ window.generateCSV = generateCSV;
+ window.escapeCsvCell = escapeCsvCell;
+ window.exportToCSV = exportToCSV;
+ window.formatProductCsvValue = formatProductCsvValue;
+-window.translateProductCategory = translateProductCategory;
+\ No newline at end of file
++window.translateProductCategory = translateProductCategory;
++window.productHasLinkedOrders = productHasLinkedOrders;
++window.syncProductSalesFromOrders = syncProductSalesFromOrders;
+\ No newline at end of file
+diff --git a/script.js b/script.js
+index 0dc5d3d2b902224cd461370f39b5fd23b6c1bb70..6000e85f2c77da37449fe9d9ee1cd9000b95706b 100644
+--- a/script.js
++++ b/script.js
+@@ -143,9 +143,28 @@ function calculateRevTotal(orders) {
+ 
+ // BAR CHART
+ 
+-function calculateCategorySales(products) {
++function calculateCategorySales(products, orders = []) {
+   const categorySales = {};
+ 
++  if (Array.isArray(orders) && orders.length > 0) {
++    const productById = new Map(products.map(product => [product.prodID, product]));
++
++    orders.forEach(order => {
++      const product = productById.get(order.productID)
++          || products.find(item => item.prodName === order.itemName);
++      const category = product ? product.prodCat : "Uncategorised";
++      const lineTotal = (Number(order.itemPrice) || 0) * (Number(order.qtyBought) || 0);
++
++      if (!categorySales[category]) {
++        categorySales[category] = 0;
++      }
++
++      categorySales[category] += lineTotal;
++    });
++
++    return categorySales;
++  }
++
+   products.forEach(product => {
+     const category = product.prodCat;
+ 
+@@ -171,7 +190,8 @@ function initializeChart() {
+ 
+   // Always load fresh data from localStorage
+   const items = JSON.parse(localStorage.getItem('bizTrackProducts')) || [];
+-  const categorySalesData = calculateCategorySales(items);
++  const orders = JSON.parse(localStorage.getItem('bizTrackOrders')) || [];
++  const categorySalesData = calculateCategorySales(items, orders);
+ 
+   const sortedCategorySales = Object.entries(categorySalesData)
+       .sort(([, a], [, b]) => b - a)
+diff --git a/tests/orders.test.js b/tests/orders.test.js
+index f833955aeca5c86832f8e5e5cf4c4e2635f9dd48..7abccb551297fa15892a4c39dd19a7d414a3582b 100644
+--- a/tests/orders.test.js
++++ b/tests/orders.test.js
+@@ -153,8 +153,8 @@ describe("orders.js", () => {
+         window.onload();
+ 
+         expect(document.querySelectorAll(".order-row").length).toBe(1);
+-        expect(document.body.textContent).toContain("Test Item");
+-        expect(document.getElementById("total-revenue").textContent).toContain("$24.00");
++        expect(document.body.textContent).toContain("Baseball caps");
++        expect(document.getElementById("total-revenue").textContent).toContain("$54.00");
+     });
+ 
+     it("populateProductSelect should add product options", () => {
+@@ -200,7 +200,28 @@ describe("orders.js", () => {
+         expect(storedOrders.length).toBe(6);
+         expect(storedOrders[5].orderID).toBe("9999");
+         expect(storedOrders[5].orderTotal).toBe(54);
+-        expect(storedProducts[0].prodSold).toBe(22);
++        expect(storedProducts[0].prodSold).toBe(4);
++    });
++
++    it("newOrder should reject an empty product selection", () => {
++        window.onload();
++
++        document.getElementById("order-id").value = "9010";
++        document.getElementById("order-date").value = "2024-10-01";
++        document.getElementById("product-select").value = "";
++        document.getElementById("item-name").value = "";
++        document.getElementById("item-price").value = "";
++        document.getElementById("qty-bought").value = "2";
++        document.getElementById("shipping").value = "3";
++        document.getElementById("taxes").value = "1";
++        document.getElementById("order-status").value = "Pending";
++
++        window.newOrder({ preventDefault: vi.fn() });
++
++        const storedOrders = JSON.parse(localStorage.getItem("bizTrackOrders"));
++
++        expect(storedOrders.some(order => String(order.orderID) === "9010")).toBe(false);
++        expect(window.alert).toHaveBeenCalledWith("chooseProduct");
+     });
+ 
+     it("newOrder should not add duplicate order ID", () => {
+@@ -275,8 +296,8 @@ describe("orders.js", () => {
+         expect(storedOrders[0].orderStatus).toBe("Processing");
+         expect(document.getElementById("submitBtn").dataset.mode).toBe("add");
+ 
+-        expect(storedProducts[0].prodSold).toBe(18);
+-        expect(storedProducts[1].prodSold).toBe(13);
++        expect(storedProducts[0].prodSold).toBe(0);
++        expect(storedProducts[1].prodSold).toBe(3);
+     });
+ 
+     it("updateOrder should not allow duplicate order ID", () => {
+@@ -291,6 +312,35 @@ describe("orders.js", () => {
+         expect(window.alert).toHaveBeenCalledWith("duplicateOrderId");
+     });
+ 
++    it("updateOrder should reject an empty product selection", () => {
++        localStorage.setItem("bizTrackOrders", JSON.stringify([
++            {
++                orderID: "1001",
++                orderDate: "2024-01-05",
++                productID: "PD001",
++                itemName: "Baseball caps",
++                itemPrice: 25,
++                qtyBought: 2,
++                shipping: 2.5,
++                taxes: 9,
++                orderTotal: 61.5,
++                orderStatus: "Pending"
++            }
++        ]));
++
++        window.onload();
++        window.editRow("1001");
++
++        document.getElementById("product-select").value = "";
++
++        window.updateOrder("1001");
++
++        const storedOrders = JSON.parse(localStorage.getItem("bizTrackOrders"));
++
++        expect(storedOrders[0].productID).toBe("PD001");
++        expect(window.alert).toHaveBeenCalledWith("chooseProduct");
++    });
++
+     it("deleteOrder should remove an order and update product sales", () => {
+         localStorage.setItem("bizTrackOrders", JSON.stringify([
+             {
+@@ -315,14 +365,18 @@ describe("orders.js", () => {
+         const storedProducts = JSON.parse(localStorage.getItem("bizTrackProducts"));
+ 
+         expect(storedOrders.length).toBe(0);
+-        expect(storedProducts[0].prodSold).toBe(18);
++        expect(storedProducts[0].prodSold).toBe(0);
+     });
+ 
+     it("displayRevenue should calculate total revenue", () => {
++        localStorage.setItem("bizTrackOrders", JSON.stringify([]));
++        window.onload();
++
+         document.getElementById("order-id").value = "O001";
+         document.getElementById("order-date").value = "2024-01-01";
+-        document.getElementById("item-name").value = "Blue Hat";
+-        document.getElementById("item-price").value = "50";
++        document.getElementById("product-select").value = "PD001";
++        document.getElementById("item-name").value = "Baseball caps";
++        document.getElementById("item-price").value = "25";
+         document.getElementById("qty-bought").value = "2";
+         document.getElementById("shipping").value = "0";
+         document.getElementById("taxes").value = "0";
+@@ -331,8 +385,9 @@ describe("orders.js", () => {
+ 
+         document.getElementById("order-id").value = "O002";
+         document.getElementById("order-date").value = "2024-01-02";
+-        document.getElementById("item-name").value = "Coffee Mug";
+-        document.getElementById("item-price").value = "50.5";
++        document.getElementById("product-select").value = "PD002";
++        document.getElementById("item-name").value = "Water bottles";
++        document.getElementById("item-price").value = "17";
+         document.getElementById("qty-bought").value = "1";
+         document.getElementById("shipping").value = "0";
+         document.getElementById("taxes").value = "0";
+@@ -341,7 +396,7 @@ describe("orders.js", () => {
+ 
+         window.displayRevenue();
+ 
+-        expect(document.getElementById("total-revenue").innerHTML).toContain("$150.50");
++        expect(document.getElementById("total-revenue").innerHTML).toContain("$67.00");
+     });
+ 
+     it("isDuplicateID should detect duplicate order IDs", () => {
+@@ -419,10 +474,14 @@ describe("orders.js", () => {
+     });
+ 
+     it("performSearch should hide rows that do not match search input", () => {
++        localStorage.setItem("bizTrackOrders", JSON.stringify([]));
++        window.onload();
++
+         document.getElementById("order-id").value = "O001";
+         document.getElementById("order-date").value = "2024-01-01";
+-        document.getElementById("item-name").value = "Blue Hat";
+-        document.getElementById("item-price").value = "10";
++        document.getElementById("product-select").value = "PD001";
++        document.getElementById("item-name").value = "Baseball caps";
++        document.getElementById("item-price").value = "25";
+         document.getElementById("qty-bought").value = "2";
+         document.getElementById("shipping").value = "0";
+         document.getElementById("taxes").value = "0";
+@@ -431,8 +490,9 @@ describe("orders.js", () => {
+ 
+         document.getElementById("order-id").value = "O002";
+         document.getElementById("order-date").value = "2024-01-02";
+-        document.getElementById("item-name").value = "Coffee Mug";
+-        document.getElementById("item-price").value = "15";
++        document.getElementById("product-select").value = "PD002";
++        document.getElementById("item-name").value = "Water bottles";
++        document.getElementById("item-price").value = "17";
+         document.getElementById("qty-bought").value = "1";
+         document.getElementById("shipping").value = "0";
+         document.getElementById("taxes").value = "0";
+@@ -443,15 +503,15 @@ describe("orders.js", () => {
+ 
+         Object.defineProperty(rows[0], "innerText", {
+             configurable: true,
+-            value: "O001 2024-01-01 Blue Hat 10 2 0 0 20 Pending"
++            value: "O001 2024-01-01 Baseball caps 25 2 0 0 50 Pending"
+         });
+ 
+         Object.defineProperty(rows[1], "innerText", {
+             configurable: true,
+-            value: "O002 2024-01-02 Coffee Mug 15 1 0 0 15 Shipped"
++            value: "O002 2024-01-02 Water bottles 17 1 0 0 17 Shipped"
+         });
+ 
+-        document.getElementById("searchInput").value = "hat";
++        document.getElementById("searchInput").value = "caps";
+ 
+         window.performSearch();
+ 
+@@ -649,13 +709,17 @@ describe("orders.js", () => {
+         expect(row.textContent).toContain("Unknown");
+     });
+     it("addOrUpdate should add order by default when dataset mode is missing", () => {
++        localStorage.setItem("bizTrackOrders", JSON.stringify([]));
++        window.onload();
++
+         const submitBtn = document.getElementById("submitBtn");
+         delete submitBtn.dataset.mode;
+ 
+         document.getElementById("order-id").value = "9001";
+         document.getElementById("order-date").value = "2024-01-01";
+-        document.getElementById("item-name").value = "Test Item";
+-        document.getElementById("item-price").value = "10";
++        document.getElementById("product-select").value = "PD001";
++        document.getElementById("item-name").value = "Baseball caps";
++        document.getElementById("item-price").value = "25";
+         document.getElementById("qty-bought").value = "2";
+         document.getElementById("shipping").value = "3";
+         document.getElementById("taxes").value = "4";
+diff --git a/tests/products.test.js b/tests/products.test.js
+index dbde7d6a2134442e779ebfcb309039c9690b65cb..66f9aac2128b3e76b17b00165191e2ebb7b0003d 100644
+--- a/tests/products.test.js
++++ b/tests/products.test.js
+@@ -182,16 +182,24 @@ describe("products.js", () => {
+         expect(document.getElementById("submitBtn").dataset.mode).toBe("add");
+     });
+ 
+-    it("updateProduct should not allow duplicate product ID", () => {
++    it("updateProduct should preserve the original product ID during edit", () => {
+         window.init();
+ 
+         window.editRow("PD001");
+ 
+         document.getElementById("product-id").value = "PD002";
++        document.getElementById("product-name").value = "Updated Product";
++        document.getElementById("product-desc").value = "Updated description";
++        document.getElementById("product-cat").value = "Hats";
++        document.getElementById("product-price").value = "99.99";
+ 
+         window.updateProduct("PD001");
+ 
+-        expect(window.alert).toHaveBeenCalledWith("duplicateProductId");
++        const storedProducts = JSON.parse(localStorage.getItem("bizTrackProducts"));
++
++        expect(storedProducts[0].prodID).toBe("PD001");
++        expect(storedProducts[0].prodName).toBe("Updated Product");
++        expect(window.alert).not.toHaveBeenCalledWith("duplicateProductId");
+     });
+ 
+     it("deleteProduct should remove a product", () => {
+@@ -205,6 +213,32 @@ describe("products.js", () => {
+         expect(storedProducts.some(product => product.prodID === "PD001")).toBe(false);
+     });
+ 
++    it("deleteProduct should prevent deleting a product linked to orders", () => {
++        localStorage.setItem("bizTrackOrders", JSON.stringify([
++            {
++                orderID: "1001",
++                orderDate: "2024-01-05",
++                productID: "PD001",
++                itemName: "Baseball caps",
++                itemPrice: 25,
++                qtyBought: 2,
++                shipping: 2.5,
++                taxes: 9,
++                orderTotal: 61.5,
++                orderStatus: "Pending"
++            }
++        ]));
++
++        window.init();
++
++        window.deleteProduct("PD001");
++
++        const storedProducts = JSON.parse(localStorage.getItem("bizTrackProducts"));
++
++        expect(storedProducts.some(product => product.prodID === "PD001")).toBe(true);
++        expect(window.alert).toHaveBeenCalledWith("productLinkedToOrders");
++    });
++
+     it("isDuplicateID should detect duplicate product IDs", () => {
+         window.init();
+ 

@@ -1,33 +1,33 @@
-# BizTrack · 订单与销售统计
+# BizTrack · 订单与商品管理
 
 [English](README.md) · [团队仓库](https://github.com/OrigamiW/biztrack)
 
-顾客购买两顶单价 12 美元的帽子，另付 3 美元运费和 1 美元税款。订单收入是 **28 美元**，帽子品类的销售额是 **24 美元**。账本分别计算这两个金额，并在订单变化后重新统计商品销量。
+有些旧订单缺少商品编号，订单号又恰好与示例订单相同，系统会把销量记到错误的商品上。我调整了匹配顺序，让系统先查找订单里保存的商品名，匹配成功后再重算销量。
 
-[查看演示页面截图](images/ledger.png)
+![BizTrack 订单页，首笔订单总额为 61.50 美元](images/orders-zh.png)
 
-## 我负责的工作
+上图来自[团队合并 PR #9 后的版本](https://github.com/OrigamiW/biztrack/tree/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0)。订单 1001 中的两顶帽子单价各为 25 美元，加上 2.50 美元运费和 9 美元税款，订单总额为 **61.50 美元**。[按品类统计销售额](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/script.js#L146-L165)时只计入 **50 美元**的商品金额。
 
-我在课程团队中参与了 BizTrack 的开发。以下四个合并请求记录了我提交的改动。
+## 我提交的四项改动
 
-| 工作内容 | 已合并的改动 |
-| --- | --- |
-| 表格渲染 | [#1](https://github.com/OrigamiW/biztrack/pull/1) · 用 DOM 方法创建单元格，通过 `textContent` 显示用户输入。 |
-| 键盘操作 | [#2](https://github.com/OrigamiW/biztrack/pull/2) · 增加键盘排序、焦点样式和侧栏开关时的焦点管理。 |
-| 订单一致性 | [#8](https://github.com/OrigamiW/biztrack/pull/8) · 补全历史订单与商品的匹配逻辑，按订单明细重算销量，防止误删仍有关联订单的商品。 |
-| 边界情况与回归测试 | [#9](https://github.com/OrigamiW/biztrack/pull/9) · 优先按历史订单中的商品名匹配，再查示例映射表。删除最后一笔订单后，商品销量归零。 |
+团队合并了以下四个请求。点击编号可以查看每次改动的完整代码。
 
-这个独立演示将[订单计算](src/orders.mjs)从浏览器存储中拆出，复用了[表格渲染与键盘操作](src/controls.mjs)的逻辑。[示例账本](src/ledger.mjs)和[自动化测试](tests/)通过一组保存在内存中的商品和订单展示这些功能。
+| 合并请求 | 我的改动 | 补丁与对应的基础版本 |
+| --- | --- | --- |
+| [#1](https://github.com/OrigamiW/biztrack/pull/1/files) | 用 [DOM 方法](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/orders.js#L306-L333)创建表格单元格，通过 `textContent` 显示用户输入。 | [补丁](patches/pr-01.patch) · [dd4839b](https://github.com/OrigamiW/biztrack/tree/dd4839b89deaabc8a33a7e191f9a8d514a5e073e) |
+| [#2](https://github.com/OrigamiW/biztrack/pull/2/files) | 支持用键盘按列排序，显示焦点位置，关闭[侧栏](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/orders.js#L1-L30)后将焦点移回菜单按钮。 | [补丁](patches/pr-02.patch) · [1a98a9b](https://github.com/OrigamiW/biztrack/tree/1a98a9b588e0cb3a81cc17aecc427f8f4da8627d) |
+| [#8](https://github.com/OrigamiW/biztrack/pull/8/files) | 根据[订单明细](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/orders.js#L161-L201)重算销量，并[阻止删除](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/products.js#L326-L339)仍有关联订单的商品。 | [补丁](patches/pr-08.patch) · [2cd84a7](https://github.com/OrigamiW/biztrack/tree/2cd84a79d45dff755d0d98b13243f69027bd562d) |
+| [#9](https://github.com/OrigamiW/biztrack/pull/9/files) | 按商品编号、订单里保存的商品名、示例订单对照表的顺序[匹配商品](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/orders.js#L141-L159)。删除最后一笔订单后，[销量归零](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/products.js#L111-L130)。 | [补丁](patches/pr-09.patch) · [e889ee9](https://github.com/OrigamiW/biztrack/tree/e889ee9fe8d5fee74bd529509a8f144fbe1c1828) |
 
-## 本地运行
+## 本地查看改动
 
-在仓库根目录使用 Node.js 18 或更高版本运行测试，再用 Python 3 启动本地服务。
+每份补丁对应表中列出的基础版本。以PR #9为例，在本仓库根目录执行以下命令。
 
 ```sh
-node --test
-python3 -m http.server 8000 --bind 127.0.0.1
+git clone https://github.com/OrigamiW/biztrack.git ../biztrack-pr9
+git -C ../biztrack-pr9 switch --detach e889ee9fe8d5fee74bd529509a8f144fbe1c1828
+git -C ../biztrack-pr9 apply --index "$PWD/patches/pr-09.patch"
+git -C ../biztrack-pr9 diff --cached --stat
 ```
 
-打开[订单账本](http://127.0.0.1:8000/)，尝试删除订单 1001 关联的帽子。系统会提示先移除订单。移除订单后，检查销量是否归零，再删除商品。重置示例即可恢复初始数据。
-
-用 Tab 键将焦点移到订单编号或总金额列的排序按钮，按回车键或空格键切换排序方向。打开键盘指南时，焦点移到指南内。按 Esc 键关闭指南后，焦点回到原按钮。
+打开 `../biztrack-pr9/orders.html` 查看订单页。[独立账本示例](examples/ledger/README.zh-CN.md)用一组内存数据演示删除订单前后的销量变化。

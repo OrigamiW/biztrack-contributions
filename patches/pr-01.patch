@@ -1,0 +1,417 @@
+diff --git a/finances.js b/finances.js
+index fc3f3c20fabdb116440490ad8005823b98e5a150..748752755d785f2b1fd3d28588ccca974aebc404 100644
+--- a/finances.js
++++ b/finances.js
+@@ -113,50 +113,87 @@ function newTransaction(event) {
+     document.getElementById("transaction-form").reset();
+ }
+ 
++function createTextCell(value, className = "") {
++  const td = document.createElement("td");
++  td.textContent = value == null ? "" : String(value);
++
++  if (className) {
++    td.className = className;
++  }
++
++  return td;
++}
++
++function createIconButton(title, iconClass, onClick) {
++  const button = document.createElement("button");
++  button.type = "button";
++  button.className = "icon-button";
++  button.title = title;
++  button.setAttribute("aria-label", title);
++
++  const icon = document.createElement("i");
++  icon.className = iconClass;
++  icon.setAttribute("aria-hidden", "true");
++
++  button.appendChild(icon);
++  button.addEventListener("click", onClick);
++
++  return button;
++}
+ 
+ function renderTransactions(transactions) {
+-    const transactionTableBody = document.getElementById("tableBody");
+-    transactionTableBody.innerHTML = "";
+-
+-    const transactionToRender = transactions;
+-
+-    transactionToRender.forEach(transaction => {
+-        const transactionRow = document.createElement("tr");
+-        transactionRow.className = "transaction-row";
+-
+-        transactionRow.dataset.trID = transaction.trID;
+-        transactionRow.dataset.trDate = transaction.trDate;
+-        transactionRow.dataset.trCategory = transaction.trCategory;
+-        transactionRow.dataset.trAmount = transaction.trAmount;
+-        transactionRow.dataset.trNotes = transaction.trNotes;
+-
+-        const formattedAmount = typeof transaction.trAmount === 'number' ? `$${transaction.trAmount.toFixed(2)}` : '';
+-
+-        transactionRow.innerHTML = `
+-            <td>${transaction.trID}</td>
+-            <td>${transaction.trDate}</td>
+-            <td>${transaction.trCategory}</td>
+-            <td class="tr-amount">${formattedAmount}</td>
+-            <td>${transaction.trNotes}</td>
+-            <td class="action">
+-                <i title="Edit" onclick="editRow('${transaction.trID}')" class="edit-icon fa-solid fa-pen-to-square"></i>
+-                <i onclick="deleteTransaction('${transaction.trID}')" class="delete-icon fas fa-trash-alt"></i>
+-            </td> 
+-        `;
+-        transactionTableBody.appendChild(transactionRow);
++  const transactionTableBody = document.getElementById("tableBody");
++  transactionTableBody.replaceChildren();
++
++  transactions.forEach(transaction => {
++    const transactionRow = document.createElement("tr");
++    transactionRow.className = "transaction-row";
++
++    transactionRow.dataset.trID = transaction.trID;
++    transactionRow.dataset.trDate = transaction.trDate;
++    transactionRow.dataset.trCategory = transaction.trCategory;
++    transactionRow.dataset.trAmount = transaction.trAmount;
++    transactionRow.dataset.trNotes = transaction.trNotes;
++
++    const formattedAmount = typeof transaction.trAmount === "number" ? `$${transaction.trAmount.toFixed(2)}` : "";
++
++    transactionRow.appendChild(createTextCell(transaction.trID));
++    transactionRow.appendChild(createTextCell(transaction.trDate));
++    transactionRow.appendChild(createTextCell(transaction.trCategory));
++    transactionRow.appendChild(createTextCell(formattedAmount, "tr-amount"));
++    transactionRow.appendChild(createTextCell(transaction.trNotes));
++
++    const actionCell = document.createElement("td");
++    actionCell.className = "action";
++
++    actionCell.appendChild(
++      createIconButton(
++        `Edit transaction ${transaction.trID}`,
++        "edit-icon fa-solid fa-pen-to-square",
++        () => editRow(transaction.trID)
++      )
++    );
++
++    actionCell.appendChild(
++      createIconButton(
++        `Delete transaction ${transaction.trID}`,
++        "delete-icon fas fa-trash-alt",
++        () => deleteTransaction(transaction.trID)
++      )
++    );
++
++    transactionRow.appendChild(actionCell);
++    transactionTableBody.appendChild(transactionRow);
+   });
++
+   displayExpenses();
+ }
+ 
+ function displayExpenses() {
+-    const resultElement = document.getElementById("total-expenses");
+-
+-    const totalExpenses = transactions
+-        .reduce((total, transaction) => total + transaction.trAmount,0);
++  const resultElement = document.getElementById("total-expenses");
++  const totalExpenses = transactions.reduce((total, transaction) => total + transaction.trAmount, 0);
+ 
+-    resultElement.innerHTML = `
+-        <span>Total Expenses: $${totalExpenses.toFixed(2)}</span>
+-    `;
++  resultElement.textContent = `Total Expenses: $${totalExpenses.toFixed(2)}`;
+ }
+ 
+ function editRow(trID) {
+diff --git a/orders.js b/orders.js
+index db27684f11f1b64cbf99c50ff4de1484b369a3d3..63b40c040be561ed0af180de7334375d0501b0f2 100644
+--- a/orders.js
++++ b/orders.js
+@@ -137,69 +137,115 @@ function newOrder(event) {
+   document.getElementById("order-form").reset();
+ }
+ 
++function createTextCell(value, className = "") {
++  const td = document.createElement("td");
++  td.textContent = value == null ? "" : String(value);
++
++  if (className) {
++    td.className = className;
++  }
++
++  return td;
++}
++
++function createIconButton(title, iconClass, onClick) {
++  const button = document.createElement("button");
++  button.type = "button";
++  button.className = "icon-button";
++  button.title = title;
++  button.setAttribute("aria-label", title);
++
++  const icon = document.createElement("i");
++  icon.className = iconClass;
++  icon.setAttribute("aria-hidden", "true");
++
++  button.appendChild(icon);
++  button.addEventListener("click", onClick);
++
++  return button;
++}
+ 
+ function renderOrders(orders) {
+-    const orderTableBody = document.getElementById("tableBody");
+-    orderTableBody.innerHTML = "";
+-
+-    const orderToRender = orders;
+-    const statusMap = {
+-        "Pending": "pending",
+-        "Processing": "processing",
+-        "Shipped": "shipped",
+-        "Delivered": "delivered"
+-    }
++  const orderTableBody = document.getElementById("tableBody");
++  orderTableBody.replaceChildren();
++
++  const statusMap = {
++    Pending: "pending",
++    Processing: "processing",
++    Shipped: "shipped",
++    Delivered: "delivered"
++  };
+ 
+-    orderToRender.forEach(order => {
+-      const orderRow = document.createElement("tr");
+-      orderRow.className = "order-row";
+-
+-      orderRow.dataset.orderID = order.orderID;
+-      orderRow.dataset.orderDate = order.orderDate;
+-      orderRow.dataset.itemName = order.itemName;
+-      orderRow.dataset.itemPrice = order.itemPrice;
+-      orderRow.dataset.qtyBought = order.qtyBought;
+-      orderRow.dataset.shipping = order.shipping;
+-      orderRow.dataset.taxes = order.taxes;
+-      orderRow.dataset.orderTotal = order.orderTotal;
+-      orderRow.dataset.orderStatus = order.orderStatus;
+-
+-      const formattedPrice = typeof order.itemPrice === 'number' ? `$${order.itemPrice.toFixed(2)}` : '';
+-      const formattedShipping = typeof order.shipping === 'number' ? `$${order.shipping.toFixed(2)}` : '';
+-      const formattedTaxes = typeof order.taxes === 'number' ? `$${order.taxes.toFixed(2)}` : '';
+-      const formattedTotal = typeof order.orderTotal === 'number' ? `$${order.orderTotal.toFixed(2)}` : '';
+-
+-      orderRow.innerHTML = `
+-        <td>${order.orderID}</td>
+-        <td>${order.orderDate}</td>
+-        <td>${order.itemName}</td>
+-        <td>${formattedPrice}</td>
+-        <td>${order.qtyBought}</td>
+-        <td>${formattedShipping}</td>
+-        <td>${formattedTaxes}</td>
+-        <td class="order-total">${formattedTotal}</td>
+-        <td>
+-            <div class="status ${statusMap[order.orderStatus]}"><span>${order.orderStatus}</span></div>
+-        </td>
+-        <td class="action">
+-            <i title="Edit" onclick="editRow('${order.orderID}')" class="edit-icon fa-solid fa-pen-to-square"></i>
+-            <i onclick="deleteOrder('${order.orderID}')" class="delete-icon fas fa-trash-alt"></i>
+-          </td> 
+-      `;
+-      orderTableBody.appendChild(orderRow);
++  orders.forEach(order => {
++    const orderRow = document.createElement("tr");
++    orderRow.className = "order-row";
++
++    orderRow.dataset.orderID = order.orderID;
++    orderRow.dataset.orderDate = order.orderDate;
++    orderRow.dataset.itemName = order.itemName;
++    orderRow.dataset.itemPrice = order.itemPrice;
++    orderRow.dataset.qtyBought = order.qtyBought;
++    orderRow.dataset.shipping = order.shipping;
++    orderRow.dataset.taxes = order.taxes;
++    orderRow.dataset.orderTotal = order.orderTotal;
++    orderRow.dataset.orderStatus = order.orderStatus;
++
++    const formattedPrice = typeof order.itemPrice === "number" ? `$${order.itemPrice.toFixed(2)}` : "";
++    const formattedShipping = typeof order.shipping === "number" ? `$${order.shipping.toFixed(2)}` : "";
++    const formattedTaxes = typeof order.taxes === "number" ? `$${order.taxes.toFixed(2)}` : "";
++    const formattedTotal = typeof order.orderTotal === "number" ? `$${order.orderTotal.toFixed(2)}` : "";
++
++    orderRow.appendChild(createTextCell(order.orderID));
++    orderRow.appendChild(createTextCell(order.orderDate));
++    orderRow.appendChild(createTextCell(order.itemName));
++    orderRow.appendChild(createTextCell(formattedPrice));
++    orderRow.appendChild(createTextCell(order.qtyBought));
++    orderRow.appendChild(createTextCell(formattedShipping));
++    orderRow.appendChild(createTextCell(formattedTaxes));
++    orderRow.appendChild(createTextCell(formattedTotal, "order-total"));
++
++    const statusCell = document.createElement("td");
++    const statusDiv = document.createElement("div");
++    statusDiv.className = `status ${statusMap[order.orderStatus] || ""}`;
++
++    const statusText = document.createElement("span");
++    statusText.textContent = order.orderStatus;
++
++    statusDiv.appendChild(statusText);
++    statusCell.appendChild(statusDiv);
++    orderRow.appendChild(statusCell);
++
++    const actionCell = document.createElement("td");
++    actionCell.className = "action";
++
++    actionCell.appendChild(
++      createIconButton(
++        `Edit order ${order.orderID}`,
++        "edit-icon fa-solid fa-pen-to-square",
++        () => editRow(order.orderID)
++      )
++    );
++
++    actionCell.appendChild(
++      createIconButton(
++        `Delete order ${order.orderID}`,
++        "delete-icon fas fa-trash-alt",
++        () => deleteOrder(order.orderID)
++      )
++    );
++
++    orderRow.appendChild(actionCell);
++    orderTableBody.appendChild(orderRow);
+   });
++
+   displayRevenue();
+ }
+ 
+ function displayRevenue() {
+-    const resultElement = document.getElementById("total-revenue");
+-
+-    const totalRevenue = orders
+-        .reduce((total, order) => total + order.orderTotal, 0);
++  const resultElement = document.getElementById("total-revenue");
++  const totalRevenue = orders.reduce((total, order) => total + order.orderTotal, 0);
+ 
+-    resultElement.innerHTML = `
+-        <span>Total Revenue: $${totalRevenue.toFixed(2)}</span>
+-    `;
++  resultElement.textContent = `Total Revenue: $${totalRevenue.toFixed(2)}`;
+ }
+ 
+ function editRow(orderID) {
+diff --git a/products.js b/products.js
+index daf7a30946fd075cfa6aa0c61798aef355118049..215694778c1562d60ecb82ce979908a139a614e6 100644
+--- a/products.js
++++ b/products.js
+@@ -116,10 +116,37 @@ function newProduct(event) {
+   document.getElementById("product-form").reset();
+ }
+ 
++function createTextCell(value, className = "") {
++  const td = document.createElement("td");
++  td.textContent = value == null ? "" : String(value);
++
++  if (className) {
++    td.className = className;
++  }
++
++  return td;
++}
++
++function createIconButton(title, iconClass, onClick) {
++  const button = document.createElement("button");
++  button.type = "button";
++  button.className = "icon-button";
++  button.title = title;
++  button.setAttribute("aria-label", title);
++
++  const icon = document.createElement("i");
++  icon.className = iconClass;
++  icon.setAttribute("aria-hidden", "true");
++
++  button.appendChild(icon);
++  button.addEventListener("click", onClick);
++
++  return button;
++}
+ 
+ function renderProducts(products) {
+   const prodTableBody = document.getElementById("tableBody");
+-  prodTableBody.innerHTML = "";
++  prodTableBody.replaceChildren();
+ 
+   const prodToRender = products;
+ 
+@@ -134,18 +161,33 @@ function renderProducts(products) {
+       prodRow.dataset.prodPrice = product.prodPrice;
+       prodRow.dataset.prodSold = product.prodSold;
+ 
+-      prodRow.innerHTML = `
+-          <td>${product.prodID}</td>
+-          <td>${product.prodName}</td>
+-          <td>${product.prodDesc}</td>
+-          <td>${product.prodCat}</td>
+-          <td>$${product.prodPrice.toFixed(2)}</td>
+-          <td>${product.prodSold}</td>
+-          <td class="action">
+-            <i title="Edit" onclick="editRow('${product.prodID}')" class="edit-icon fa-solid fa-pen-to-square"></i>
+-            <i onclick="deleteProduct('${product.prodID}')" class="delete-icon fas fa-trash-alt"></i>
+-          </td>
+-      `;
++      prodRow.appendChild(createTextCell(product.prodID));
++      prodRow.appendChild(createTextCell(product.prodName));
++      prodRow.appendChild(createTextCell(product.prodDesc));
++      prodRow.appendChild(createTextCell(product.prodCat));
++      prodRow.appendChild(createTextCell(`$${Number(product.prodPrice).toFixed(2)}`));
++      prodRow.appendChild(createTextCell(product.prodSold));
++
++      const actionCell = document.createElement("td");
++      actionCell.className = "action";
++
++      actionCell.appendChild(
++        createIconButton(
++          `Edit product ${product.prodID}`,
++          "edit-icon fa-solid fa-pen-to-square",
++          () => editRow(product.prodID)
++        )
++      );
++
++      actionCell.appendChild(
++        createIconButton(
++          `Delete product ${product.prodID}`,
++          "delete-icon fas fa-trash-alt",
++          () => deleteProduct(product.prodID)
++        )
++      );
++
++      prodRow.appendChild(actionCell);
+       prodTableBody.appendChild(prodRow);
+   });
+ }
+diff --git a/styles.css b/styles.css
+index 4eb2fa9ccdbeff1c8ff8fa91321ddb137f7d87ce..fb20c0c0cd62e1f7965723a3df2572ed61e03a25 100644
+--- a/styles.css
++++ b/styles.css
+@@ -659,5 +659,21 @@ ol {
+       display: none;
+     }
+ } */
++.icon-button {
++  background: none;
++  border: none;
++  cursor: pointer;
++  padding: 4px 6px;
++  color: inherit;
++}
++
++.icon-button i {
++  pointer-events: none;
++}
+ 
++.action {
++  display: flex;
++  gap: 8px;
++  align-items: center;
++}
+ 

@@ -1,0 +1,817 @@
+diff --git a/about.html b/about.html
+index d3ead9128d4100ef21985b080c1b0b4e285c2749..9c60f4a35f4fdf0a4afe482e4829633bb317f897 100644
+--- a/about.html
++++ b/about.html
+@@ -13,13 +13,16 @@
+     <title>About - Biztrack</title>
+ </head>
+ <body>
++    <a class="skip-link" href="#main-content">Skip to main content</a>
+     <div id="sidebar" class="sidebar">
+         <div class="logo">
+             <a href="./index.html">
+-                <i class="fas fa-b"></i>
++                <i class="fas fa-b" aria-hidden="true"></i>
+                 <span>BizTrack</span>
+             </a>
+-            <i class="fa-solid fa-xmark" title="Close" onclick="closeSidebar()"></i>
++            <button type="button" class="sidebar-close" aria-label="Close sidebar" onclick="closeSidebar()">
++                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
++            </button>
+         </div>
+         <ul class="menu">
+             <li>
+@@ -61,14 +64,16 @@
+         </ul>
+     </div>
+ 
+-    <div class="main-content">
++    <div class="main-content" id="main-content" tabindex="-1">
+         <div class="header-wrapper">
+-            <div class="menu-icon" onclick="openSidebar()">
+-                <i class="fa-solid fa-bars"></i>
+-            </div>
++            <button type="button" class="menu-icon sidebar-toggle" aria-label="Open sidebar" aria-expanded="true" onclick="openSidebar()">
++                <i class="fa-solid fa-bars" aria-hidden="true"></i>
++            </button>
++
+             <div class="header-title">
+                 <h2>My Coding Journey</h2>
+             </div>
++
+             <div class="user-info">
+             </div>
+         </div>
+@@ -78,7 +83,7 @@
+                 <article>
+                     <h3 class="main-title">Hey, I'm Sumayyah!
+                     </h3>
+-                    <p>Welcome to my little corner of the internet, where I'm rolling up my sleeves and diving into the coding world. I’m not your typical tech guru – I’m just a small business owner navigating the hustle and bustle of entrepreneurship. Oh, and did I mention I’m also part of the <a href="https://www.getcoding.ca/coaching-program-nl" target="_blank">GetCoding NL</a> program? Yeah, it's been quite the journey, and I owe a huge shoutout to my coding coach, Sam.</p> 
++                    <p>Welcome to my little corner of the internet, where I'm rolling up my sleeves and diving into the coding world. I’m not your typical tech guru – I’m just a small business owner navigating the hustle and bustle of entrepreneurship. Oh, and did I mention I’m also part of the <a href="https://www.getcoding.ca/coaching-program-nl" target="_blank" rel="noopener noreferrer">GetCoding NL</a> program? Yeah, it's been quite the journey, and I owe a huge shoutout to my coding coach, Sam.</p> 
+                 </article>
+                 <article>
+                     <p>Let me spill the tea on BizTrack, my brainchild. So, picture this: I'm running a small business, trying to keep tabs on products, orders, and the never-ending finances - It’s a lot. That's when the light bulb moment happened, and BizTrack was born. It's not just a project; it's my answer to the chaos that comes with managing a business.</p>
+@@ -87,24 +92,24 @@
+ 
+                     <p> I'm a student at GetCoding NL, a software development program that's turning me from someone who googles how websites work into someone who actually understands and builds them. And guess what? BizTrack is my first module project, allowing me to practically apply the skills and knowledge gained in the program. Learning by doing, they say, and that’s exactly what I'm doing.</p>
+ 
+-                    <p> But none of this would be possible without the guidance of my amazing coach, <a href="https://github.com/samwise-nl" target="_blank">Sam Russell</a>. Sam has been the compass in my coding journey. Patient, encouraging, and always ready with a helpful tip – he has made navigating the coding seas a whole lot less daunting.</p>
++                    <p> But none of this would be possible without the guidance of my amazing coach, <a href="https://github.com/samwise-nl" target="_blank" rel="noopener noreferrer">Sam Russell</a>. Sam has been the compass in my coding journey. Patient, encouraging, and always ready with a helpful tip – he has made navigating the coding seas a whole lot less daunting.</p>
+ 
+                     <p>So, why spill all this in an about me section? Well, I’m not just sharing my story; I’m inviting you to join me on my journey. Whether you're into the chaos of small business life, curious about coding escapades, or just want to see where the two collide – you're welcome here.</p>
+ 
+                     <ul class="contact-icon">
+                         <li>
+-                            <a href="https://www.linkedin.com/in/sumayyahmusa/" target=”_blank”
+-                                <i class="fa-brands fa-linkedin"></i>
++                            <a href="https://www.linkedin.com/in/sumayyahmusa/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile">
++                                <i class="fa-brands fa-linkedin" aria-hidden="true"></i>
+                             </a> 
+                         </li>
+                         <li>
+-                            <a href="https://github.com/sumusa/"target=”_blank”
+-                                <i class="fa-brands fa-square-github"></i>
+-                            </a> 
++                            <a href="https://github.com/sumusa/" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub profile">
++                                <i class="fa-brands fa-square-github" aria-hidden="true"></i>
++                            </a>
+                         </li>
+                         <li>
+-                            <a href="mailto:info@summeesarts.com" target=”_blank”
+-                                <i class="fa-solid fa-envelope"></i>
++                            <a href="mailto:info@summeesarts.com" aria-label="Email the developer">
++                                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                             </a> 
+                         </li>
+                     </ul>
+@@ -115,4 +120,5 @@
+         </div>
+     </div>
+     <script src="./help.js"></script>
+-</body>
+\ No newline at end of file
++</body>
++</html>
+\ No newline at end of file
+diff --git a/finances.html b/finances.html
+index f74d419b21cbee9cccfdc1d7a90571537a27dbd0..f60c057ed37377e3f4676422f09cc2b1903a10c1 100644
+--- a/finances.html
++++ b/finances.html
+@@ -13,13 +13,16 @@
+     <title>Expenses - BizTrack</title>
+ </head>
+ <body>
++    <a class="skip-link" href="#main-content">Skip to main content</a>
+     <div id="sidebar" class="sidebar">
+         <div class="logo">
+             <a href="./index.html">
+-                <i class="fas fa-b"></i>
++                <i class="fas fa-b" aria-hidden="true"></i>
+                 <span>BizTrack</span>
+             </a>
+-            <i class="fa-solid fa-xmark" title="Close" onclick="closeSidebar()"></i>
++            <button type="button" class="sidebar-close" aria-label="Close sidebar" onclick="closeSidebar()">
++                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
++            </button>
+         </div>
+         <ul class="menu">
+             <li>
+@@ -61,19 +64,21 @@
+         </ul>
+     </div>
+ 
+-    <div class="main-content">
++    <div class="main-content" id="main-content" tabindex="-1">
+         <div class="header-wrapper">
+-            <div class="menu-icon" onclick="openSidebar()">
+-                <i class="fa-solid fa-bars"></i>
+-            </div>
++            <button type="button" class="menu-icon sidebar-toggle" aria-label="Open sidebar" aria-expanded="true" onclick="openSidebar()">
++                <i class="fa-solid fa-bars" aria-hidden="true"></i>
++            </button>
++
+             <div class="header-title">
+                 <!-- <span>Primary</span> -->
+                 <h2>Expenses</h2>
+             </div>
++
+             <div class="user-info">
+                 <div class="search-box">
+-                    <i class="fas fa-search"></i>
+-                    <input type="search" id="searchInput" placeholder="Search">
++                    <i class="fas fa-search" aria-hidden="true"></i>
++                    <input type="search" id="searchInput" placeholder="Search" aria-label="Search expenses">
+                 </div>
+                 <!-- <i class="fas fa-user-alt fa-xl"></i> -->
+             </div>
+@@ -123,12 +128,12 @@
+                 <table id="finance-table">
+                     <thead>
+                         <tr>
+-                            <th onclick="sortTable('trID')">S/N</th>
+-                            <th onclick="sortTable('trDate')">Date</th>
+-                            <th onclick="sortTable('trCategory')">Expense Category</th>
+-                            <th onclick="sortTable('trAmount')">Amount</th>
+-                            <th onclick="sortTable('trNotes')">Notes</th>
+-                            <th>Action</th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('trID')" aria-label="Sort expenses by serial number">S/N</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('trDate')" aria-label="Sort expenses by Date">Date</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('trCategory')" aria-label="Sort expenses by Expense Category">Expense Category</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('trAmount')" aria-label="Sort expenses by Amount">Amount</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('trNotes')" aria-label="Sort expenses by Notes">Notes</button></th>
++                            <th scope="col">Action</th>
+                         </tr>
+                     </thead>
+                     <tbody id="tableBody">
+@@ -144,7 +149,6 @@
+             </div>
+         </div>
+     </div>
+-    </div>
+ 
+     <script src="./finances.js"></script>
+ </body>
+diff --git a/finances.js b/finances.js
+index 748752755d785f2b1fd3d28588ccca974aebc404..d001a334e03ec37cbde459dd23123dae89801578 100644
+--- a/finances.js
++++ b/finances.js
+@@ -1,11 +1,31 @@
+ 
+ function openSidebar() {
+-    var side = document.getElementById('sidebar');
+-    side.style.display = (side.style.display === "block") ? "none" : "block";
++  const side = document.getElementById("sidebar");
++  const toggleButton = document.querySelector(".sidebar-toggle");
++  const closeButton = document.querySelector(".sidebar-close");
++  const shouldOpen = side.style.display !== "block";
++
++  side.style.display = shouldOpen ? "block" : "none";
++
++  if (toggleButton) {
++    toggleButton.setAttribute("aria-expanded", String(shouldOpen));
++  }
++
++  if (shouldOpen && closeButton) {
++    closeButton.focus();
++  }
+ }
+ 
+ function closeSidebar() {
+-    document.getElementById('sidebar').style.display = 'none';
++  const side = document.getElementById("sidebar");
++  const toggleButton = document.querySelector(".sidebar-toggle");
++
++  side.style.display = "none";
++
++  if (toggleButton) {
++    toggleButton.setAttribute("aria-expanded", "false");
++    toggleButton.focus();
++  }
+ }
+ 
+ 
+diff --git a/help.html b/help.html
+index 0ed7fe7e367a41df51c6e61c07bd873d4cdcc3c6..1d7ed08e9c9cd4347263f7c808eca67abf206bea 100644
+--- a/help.html
++++ b/help.html
+@@ -13,13 +13,16 @@
+     <title>Help - BizTrack</title>
+ </head>
+ <body>
++    <a class="skip-link" href="#main-content">Skip to main content</a>
+     <div id="sidebar" class="sidebar">
+         <div class="logo">
+             <a href="./index.html">
+-                <i class="fas fa-b"></i>
++                <i class="fas fa-b" aria-hidden="true"></i>
+                 <span>BizTrack</span>
+             </a>
+-            <i class="fa-solid fa-xmark" title="Close" onclick="closeSidebar()"></i>
++            <button type="button" class="sidebar-close" aria-label="Close sidebar" onclick="closeSidebar()">
++                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
++            </button>
+         </div>
+         <ul class="menu">
+             <li>
+@@ -61,14 +64,16 @@
+         </ul>
+     </div>
+ 
+-    <div class="main-content">
++    <div class="main-content" id="main-content" tabindex="-1">
+         <div class="header-wrapper">
+-            <div class="menu-icon" onclick="openSidebar()">
+-                <i class="fa-solid fa-bars"></i>
+-            </div>
++            <button type="button" class="menu-icon sidebar-toggle" aria-label="Open sidebar" aria-expanded="true" onclick="openSidebar()">
++                <i class="fa-solid fa-bars" aria-hidden="true"></i>
++            </button>
++
+             <div class="header-title">
+                 <h2>Using BizTrack: A Quick Guide</h2>
+             </div>
++
+             <div class="user-info">
+             </div>
+         </div>
+@@ -122,23 +127,24 @@
+                 <p>Have questions, feedback, or just want to connect? Feel free to reach out!</p>
+                 <ul class="contact-icon">
+                     <li>
+-                        <a href="https://www.linkedin.com/in/sumayyahmusa/" target=”_blank”
+-                            <i class="fa-brands fa-linkedin"></i>
+-                        </a> 
++                        <a href="https://www.linkedin.com/in/sumayyahmusa/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile">
++                            <i class="fa-brands fa-linkedin" aria-hidden="true"></i>
++                        </a>
+                     </li>
+                     <li>
+-                        <a href="https://github.com/sumusa/"target=”_blank”
+-                            <i class="fa-brands fa-square-github"></i>
+-                        </a> 
++                        <a href="https://github.com/sumusa/" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub profile">
++                            <i class="fa-brands fa-square-github" aria-hidden="true"></i>
++                        </a>
+                     </li>
+                     <li>
+-                        <a href="mailto:info@summeesarts.com" target=”_blank”
+-                            <i class="fa-solid fa-envelope"></i>
+-                        </a> 
++                        <a href="mailto:info@summeesarts.com" aria-label="Email the developer">
++                            <i class="fa-solid fa-envelope" aria-hidden="true"></i>
++                        </a>
+                     </li>
+                 </ul>
+             </section>
+         </div>
+     </div>
+     <script src="./help.js"></script>
+-</body>
+\ No newline at end of file
++</body>
++</html>
+\ No newline at end of file
+diff --git a/help.js b/help.js
+index 143ea32c78d793451562c5eece9f6a4f22426fa9..aee9568de46ccf0fc4852b6bedb469180f2f51a1 100644
+--- a/help.js
++++ b/help.js
+@@ -1,10 +1,30 @@
+ // SIDEBAR TOGGLE
+ 
+ function openSidebar() {
+-    var side = document.getElementById('sidebar');
+-    side.style.display = (side.style.display === "block") ? "none" : "block";
++  const side = document.getElementById("sidebar");
++  const toggleButton = document.querySelector(".sidebar-toggle");
++  const closeButton = document.querySelector(".sidebar-close");
++  const shouldOpen = side.style.display !== "block";
++
++  side.style.display = shouldOpen ? "block" : "none";
++
++  if (toggleButton) {
++    toggleButton.setAttribute("aria-expanded", String(shouldOpen));
++  }
++
++  if (shouldOpen && closeButton) {
++    closeButton.focus();
++  }
+ }
+-  
++
+ function closeSidebar() {
+-    document.getElementById('sidebar').style.display = 'none';
++  const side = document.getElementById("sidebar");
++  const toggleButton = document.querySelector(".sidebar-toggle");
++
++  side.style.display = "none";
++
++  if (toggleButton) {
++    toggleButton.setAttribute("aria-expanded", "false");
++    toggleButton.focus();
++  }
+ }
+diff --git a/index.html b/index.html
+index 60127bed29cf609edba194fe1b12dde10ca6a452..0b82d753489e407b4ab832dcbcd5e164dbec450e 100644
+--- a/index.html
++++ b/index.html
+@@ -13,13 +13,16 @@
+     <title>Dashboard - BizTrack</title>
+ </head>
+ <body>
++    <a class="skip-link" href="#main-content">Skip to main content</a>
+     <div id="sidebar" class="sidebar">
+         <div class="logo">
+             <a href="./index.html">
+-                <i class="fas fa-b"></i>
++                <i class="fas fa-b" aria-hidden="true"></i>
+                 <span>BizTrack</span>
+             </a>
+-            <i class="fa-solid fa-xmark" title="Close" onclick="closeSidebar()"></i>
++            <button type="button" class="sidebar-close" aria-label="Close sidebar" onclick="closeSidebar()">
++                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
++            </button>
+         </div>
+         <ul class="menu">
+             <li class="active">
+@@ -35,13 +38,13 @@
+                 </a>
+             </li>
+             <li>
+-                <a href="./orders.html">
++                <a href="./orders.html" aria-label="View total revenue details">
+                     <i class="fas fa-shopping-cart"></i>
+                     <span>Orders</span>
+                 </a>
+             </li>
+             <li>
+-                <a href="./finances.html">
++                <a href="./finances.html" aria-label="View total expenses details">
+                     <i class="fas fa-sack-dollar"></i>
+                     <span>Expenses</span>
+                 </a>
+@@ -61,11 +64,11 @@
+         </ul>
+     </div>
+ 
+-    <div class="main-content">
++    <div class="main-content" id="main-content" tabindex="-1">
+         <div class="header-wrapper">
+-            <div class="menu-icon" onclick="openSidebar()">
+-                <i class="fa-solid fa-bars"></i>
+-            </div>
++            <button type="button" class="menu-icon sidebar-toggle" aria-label="Open sidebar" aria-expanded="true" onclick="openSidebar()">
++                <i class="fa-solid fa-bars" aria-hidden="true"></i>
++            </button>
+             <div class="header-title">
+                 <!-- <span>Primary</span> -->
+                 <h2>Dashboard</h2>
+@@ -82,7 +85,7 @@
+         <div class="card-container">
+             <h3 class="main-title">Summary</h3>
+             <div class="card-wrapper">
+-                <a href="./orders.html">
++                <a href="./orders.html" aria-label="View order count details">
+                     <div class="payment-card">
+                         <div class="card-header">
+                             <div class="amount" id="rev-amount">
+@@ -110,7 +113,7 @@
+                         <span class="card-detail">**** **** **** 1047</span>
+                     </div>
+                 </a>
+-                <a href="#">
++                <a href="./finances.html" aria-label="View financial balance details">
+                     <div class="payment-card">
+                         <div class="card-header">
+                             <div class="amount" id="balance"></div>
+diff --git a/orders.html b/orders.html
+index 2747d76f6559f07060e2ecb4d3f63d5fb42c408c..416449284f1633a1ee716818725ca1a4b01b3539 100644
+--- a/orders.html
++++ b/orders.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+     <meta charset="UTF-8">
+-    <meta name="viewport" content="width=device-width", initial-scale=1.0">
++    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <meta property="og:title" content="BizTrack Project by Sumayyah"/>
+     <meta property="og:description" content="A project born out of real small business challenges, now simplifying product, order, and finance management."/>
+     <meta property="og:image:secure_url" content="https://i.imgur.com/0O47fVi.jpg"/>
+@@ -13,13 +13,16 @@
+     <title>Orders - BizTrack</title>
+ </head>
+ <body>
++    <a class="skip-link" href="#main-content">Skip to main content</a>
+     <div id="sidebar" class="sidebar">
+         <div class="logo">
+             <a href="./index.html">
+-                <i class="fas fa-b"></i>
++                <i class="fas fa-b" aria-hidden="true"></i>
+                 <span>BizTrack</span>
+             </a>
+-            <i class="fa-solid fa-xmark" title="Close" onclick="closeSidebar()"></i>
++            <button type="button" class="sidebar-close" aria-label="Close sidebar" onclick="closeSidebar()">
++                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
++            </button>
+         </div>
+         <ul class="menu">
+             <li>
+@@ -61,19 +64,21 @@
+         </ul>
+     </div>
+ 
+-    <div class="main-content">
++    <div class="main-content" id="main-content" tabindex="-1">
+         <div class="header-wrapper">
+-            <div class="menu-icon" onclick="openSidebar()">
+-                <i class="fa-solid fa-bars"></i>
+-            </div>
++            <button type="button" class="menu-icon sidebar-toggle" aria-label="Open sidebar" aria-expanded="true" onclick="openSidebar()">
++                <i class="fa-solid fa-bars" aria-hidden="true"></i>
++            </button>
++
+             <div class="header-title">
+                 <!-- <span>Primary</span> -->
+                 <h2>Orders</h2>
+             </div>
++
+             <div class="user-info">
+                 <div class="search-box">
+-                    <i class="fas fa-search"></i>
+-                    <input type="search" id="searchInput" placeholder="Search">
++                    <i class="fas fa-search" aria-hidden="true"></i>
++                    <input type="search" id="searchInput" placeholder="Search" aria-label="Search orders">
+                 </div>
+                 <!-- <i class="fas fa-user-alt fa-xl"></i> -->
+             </div>
+@@ -147,16 +152,16 @@
+                 <table id="order-table">
+                     <thead>
+                         <tr>
+-                            <th onclick="sortTable('orderID')">Order ID</th>
+-                            <th onclick="sortTable('orderDate')">Order Date</th>
+-                            <th onclick="sortTable('itemName')">Item Name</th>
+-                            <th onclick="sortTable('itemPrice')">Item Price</th>
+-                            <th onclick="sortTable('qtyBought')">Qty</th>
+-                            <th onclick="sortTable('shipping')">Shipping Fee</th>
+-                            <th onclick="sortTable('taxes')">Taxes</th>
+-                            <th onclick="sortTable('orderTotal')">Order Total</th>
+-                            <th onclick="sortTable('orderStatus')">Order Status</th>
+-                            <th>Action</th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('orderID')" aria-label="Sort orders by Order ID">Order ID</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('orderDate')" aria-label="Sort orders by Order Date">Order Date</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('itemName')" aria-label="Sort orders by Item Name">Item Name</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('itemPrice')" aria-label="Sort orders by Item Price">Item Price</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('qtyBought')" aria-label="Sort orders by Quantity">Qty</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('shipping')" aria-label="Sort orders by Shipping Fee">Shipping Fee</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('taxes')" aria-label="Sort orders by Taxes">Taxes</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('orderTotal')" aria-label="Sort orders by Order Total">Order Total</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('orderStatus')" aria-label="Sort orders by Order Status">Order Status</button></th>
++                            <th scope="col">Action</th>
+                         </tr>
+                     </thead>
+                     <tbody id="tableBody">
+diff --git a/orders.js b/orders.js
+index dcea653ce487f1a9fc22bd63dbb3a6998f8474e6..b1b45e1818999eb8f027c44930b359932d0f569c 100644
+--- a/orders.js
++++ b/orders.js
+@@ -1,11 +1,31 @@
+ 
+ function openSidebar() {
+-    var side = document.getElementById('sidebar');
+-    side.style.display = (side.style.display === "block") ? "none" : "block";
++  const side = document.getElementById("sidebar");
++  const toggleButton = document.querySelector(".sidebar-toggle");
++  const closeButton = document.querySelector(".sidebar-close");
++  const shouldOpen = side.style.display !== "block";
++
++  side.style.display = shouldOpen ? "block" : "none";
++
++  if (toggleButton) {
++    toggleButton.setAttribute("aria-expanded", String(shouldOpen));
++  }
++
++  if (shouldOpen && closeButton) {
++    closeButton.focus();
++  }
+ }
+ 
+ function closeSidebar() {
+-    document.getElementById('sidebar').style.display = 'none';
++  const side = document.getElementById("sidebar");
++  const toggleButton = document.querySelector(".sidebar-toggle");
++
++  side.style.display = "none";
++
++  if (toggleButton) {
++    toggleButton.setAttribute("aria-expanded", "false");
++    toggleButton.focus();
++  }
+ }
+ 
+ 
+diff --git a/products.html b/products.html
+index b52ccf73443918b6e60e87b2673e444d7aeaa16b..eaf7eef1f05c2e4a29639bbfe6c2e8692b1ca894 100644
+--- a/products.html
++++ b/products.html
+@@ -13,13 +13,16 @@
+     <title>Products - BizTrack</title>
+ </head>
+ <body>
++    <a class="skip-link" href="#main-content">Skip to main content</a>
+     <div id="sidebar" class="sidebar">
+         <div class="logo">
+             <a href="./index.html">
+-                <i class="fas fa-b"></i>
++                <i class="fas fa-b" aria-hidden="true"></i>
+                 <span>BizTrack</span>
+             </a>
+-            <i class="fa-solid fa-xmark" title="Close" onclick="closeSidebar()"></i>
++            <button type="button" class="sidebar-close" aria-label="Close sidebar" onclick="closeSidebar()">
++                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
++            </button>
+         </div>
+         <ul class="menu">
+             <li>
+@@ -61,19 +64,21 @@
+         </ul>
+     </div>
+ 
+-    <div class="main-content">
++    <div class="main-content" id="main-content" tabindex="-1">
+         <div class="header-wrapper">
+-            <div class="menu-icon" onclick="openSidebar()">
+-                <i class="fa-solid fa-bars"></i>
+-            </div>
++            <button type="button" class="menu-icon sidebar-toggle" aria-label="Open sidebar" aria-expanded="true" onclick="openSidebar()">
++                <i class="fa-solid fa-bars" aria-hidden="true"></i>
++            </button>
++
+             <div class="header-title">
+                 <!-- <span>Primary</span> -->
+                 <h2>Products</h2>
+             </div>
++
+             <div class="user-info">
+                 <div class="search-box">
+-                    <i class="fas fa-search"></i>
+-                    <input type="search" id="searchInput" placeholder="Search">
++                    <i class="fas fa-search" aria-hidden="true"></i>
++                    <input type="search" id="searchInput" placeholder="Search" aria-label="Search products">
+                 </div>
+                 <!-- <i class="fas fa-user-alt fa-xl"></i> -->
+             </div>
+@@ -157,13 +162,13 @@
+                 <table id="product-table">
+                     <thead>
+                         <tr>
+-                            <th onclick="sortTable('prodID')">Product ID</th>
+-                            <th onclick="sortTable('prodName')">Product Name</th>
+-                            <th onclick="sortTable('prodDesc')">Description</th>
+-                            <th onclick="sortTable('prodCat')">Category</th>
+-                            <th onclick="sortTable('prodPrice')">Price</th>
+-                            <th onclick="sortTable('prodSold')">Units Sold</th>
+-                            <th>Action</th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('prodID')" aria-label="Sort products by Product ID">Product ID</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('prodName')" aria-label="Sort products by Product Name">Product Name</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('prodDesc')" aria-label="Sort products by Description">Description</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('prodCat')" aria-label="Sort products by Category">Category</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('prodPrice')" aria-label="Sort products by Price">Price</button></th>
++                            <th scope="col"><button type="button" class="sort-button" onclick="sortTable('prodSold')" aria-label="Sort products by Units Sold">Units Sold</button></th>
++                            <th scope="col">Action</th>
+                         </tr>
+                     </thead>
+                     <tbody id="tableBody">
+@@ -177,7 +182,6 @@
+             </div>
+         </div>
+     </div>
+-    </div>
+ 
+     <script src="./products.js"></script>
+ </body>
+diff --git a/products.js b/products.js
+index 215694778c1562d60ecb82ce979908a139a614e6..b4d522b3ee174be04da538adcd3bcda0b25cb494 100644
+--- a/products.js
++++ b/products.js
+@@ -1,11 +1,31 @@
+ 
+ function openSidebar() {
+-  var side = document.getElementById('sidebar');
+-  side.style.display = (side.style.display === "block") ? "none" : "block";
++  const side = document.getElementById("sidebar");
++  const toggleButton = document.querySelector(".sidebar-toggle");
++  const closeButton = document.querySelector(".sidebar-close");
++  const shouldOpen = side.style.display !== "block";
++
++  side.style.display = shouldOpen ? "block" : "none";
++
++  if (toggleButton) {
++    toggleButton.setAttribute("aria-expanded", String(shouldOpen));
++  }
++
++  if (shouldOpen && closeButton) {
++    closeButton.focus();
++  }
+ }
+ 
+ function closeSidebar() {
+-  document.getElementById('sidebar').style.display = 'none';
++  const side = document.getElementById("sidebar");
++  const toggleButton = document.querySelector(".sidebar-toggle");
++
++  side.style.display = "none";
++
++  if (toggleButton) {
++    toggleButton.setAttribute("aria-expanded", "false");
++    toggleButton.focus();
++  }
+ }
+ 
+ 
+diff --git a/script.js b/script.js
+index dfba3f5a6c5a78684c6328f6ba6598eda1b67a3c..e44a793b7142d0b92ef36b2a547a1f692cf94c16 100644
+--- a/script.js
++++ b/script.js
+@@ -1,12 +1,32 @@
+ // SIDEBAR TOGGLE
+ 
+ function openSidebar() {
+-  var side = document.getElementById('sidebar');
+-  side.style.display = (side.style.display === "block") ? "none" : "block";
++  const side = document.getElementById("sidebar");
++  const toggleButton = document.querySelector(".sidebar-toggle");
++  const closeButton = document.querySelector(".sidebar-close");
++  const shouldOpen = side.style.display !== "block";
++
++  side.style.display = shouldOpen ? "block" : "none";
++
++  if (toggleButton) {
++    toggleButton.setAttribute("aria-expanded", String(shouldOpen));
++  }
++
++  if (shouldOpen && closeButton) {
++    closeButton.focus();
++  }
+ }
+ 
+ function closeSidebar() {
+-  document.getElementById('sidebar').style.display = 'none';
++  const side = document.getElementById("sidebar");
++  const toggleButton = document.querySelector(".sidebar-toggle");
++
++  side.style.display = "none";
++
++  if (toggleButton) {
++    toggleButton.setAttribute("aria-expanded", "false");
++    toggleButton.focus();
++  }
+ }
+ 
+ 
+diff --git a/styles.css b/styles.css
+index fb20c0c0cd62e1f7965723a3df2572ed61e03a25..6638cbc50e6a33d10f02d7f123c30bae04da292d 100644
+--- a/styles.css
++++ b/styles.css
+@@ -9,12 +9,12 @@
+     --light-orange: #FFF5EE;
+     --white-color: #f2f4f7;
+     --green-color: #249672;
++    --focus-color: #005fcc;
+ }
+ * {
+     margin: 0;
+     padding: 0;
+     border: none;
+-    outline: none;
+     box-sizing: border-box;
+     font-family: "Lato", sans-serif;
+ }
+@@ -114,6 +114,86 @@ body {
+     font-size: 1.5rem;
+     cursor: pointer;
+ }
++/* Accessibility: visible keyboard focus and keyboard-operable icon controls */
++.skip-link {
++    position: absolute;
++    left: 1rem;
++    top: -4rem;
++    z-index: 1000;
++    background: #ffffff;
++    color: var(--black-color);
++    padding: 0.75rem 1rem;
++    border-radius: 6px;
++    font-weight: 700;
++    text-decoration: none;
++}
++
++.skip-link:focus-visible {
++    top: 1rem;
++    outline: 3px solid var(--focus-color);
++    outline-offset: 3px;
++}
++
++.sidebar-close,
++.sidebar-toggle,
++.icon-button,
++.sort-button {
++    cursor: pointer;
++}
++
++.sidebar-close,
++.sidebar-toggle {
++    background: transparent;
++    color: inherit;
++    padding: 0.5rem;
++    border-radius: 6px;
++    line-height: 1;
++}
++
++.sidebar-close {
++    color: var(--light-orange);
++}
++
++.sidebar-close:hover,
++.sidebar-close:focus-visible {
++    color: var(--orange-color);
++}
++
++.sort-button {
++    width: 100%;
++    background: transparent;
++    color: inherit;
++    font: inherit;
++    font-weight: 700;
++    text-align: left;
++    padding: 0.25rem;
++    border-radius: 4px;
++}
++
++.sort-button::after {
++    content: " ↕";
++    font-size: 0.8rem;
++}
++
++a:focus-visible,
++button:focus-visible,
++input:focus-visible,
++select:focus-visible,
++textarea:focus-visible {
++    outline: 3px solid var(--focus-color);
++    outline-offset: 3px;
++    box-shadow: 0 0 0 5px rgba(0, 95, 204, 0.25);
++}
++
++.menu a:focus-visible {
++    background: var(--orange-color);
++    border-radius: 8px;
++}
++
++.main-content:focus {
++    outline: none;
++}
++
+ .logout {
+     position: absolute;
+     bottom: 0;
+@@ -278,7 +358,8 @@ label {
+ .form-container input[type=date]:focus,
+ .form-container input[type=number]:focus {
+     background-color: #ddd;
+-    outline: none;
++    outline: 3px solid var(--focus-color);
++    outline-offset: 2px;
+ }
+ .button-col {
+     display: flex;
+@@ -430,6 +511,11 @@ label {
+     font-size: 0.9rem;
+     text-decoration: underline;
+ }
++.table-container .sort-button {
++    color: inherit;
++    font-size: inherit;
++    text-decoration: none;
++}
+ table {
+     width: 100%;
+     border-collapse: collapse;

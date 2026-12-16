@@ -1,33 +1,33 @@
-# BizTrack · Order ledger
+# BizTrack · Orders and inventory
 
 [Simplified Chinese](README.zh-CN.md) · [Team repository](https://github.com/OrigamiW/biztrack)
 
-A customer orders two caps at \$12 each, pays \$3 for shipping and \$1 in tax. The order brings in **\$28**, while hats account for **\$24** in merchandise sales. The ledger keeps those totals separate and recalculates units sold whenever an order changes.
+An old order could share an ID with a sample order but refer to a different product. I changed how BizTrack matches orders to products so the saved product name takes precedence over sample data. The app then recalculates units sold from the matched orders.
 
-![Order 1001 with two caps, \$28 in revenue and \$24 in category sales](images/ledger.png)
+![BizTrack Orders page showing order 1001 with a total of $61.50](images/orders-en.png)
 
-## My contributions
+This is the [team application after PR #9](https://github.com/OrigamiW/biztrack/tree/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0). Order 1001 contains two caps at \$25 each. Shipping adds \$2.50 and tax adds \$9, bringing the order total to **\$61.50**. The [dashboard](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/script.js#L146-L165) counts **\$50** toward merchandise sales by category.
 
-I worked on [BizTrack](https://github.com/OrigamiW/biztrack) as part of a course team. These four merged pull requests show my changes to the application.
+## My four merged pull requests
 
-| Work | Merged change |
-| --- | --- |
-| Table rendering | [#1](https://github.com/OrigamiW/biztrack/pull/1) · Built cells with DOM methods and assigned entered values through `textContent`. |
-| Keyboard access | [#2](https://github.com/OrigamiW/biztrack/pull/2) · Added keyboard sorting, visible focus states and focus handling for the sidebar. |
-| Order consistency | [#8](https://github.com/OrigamiW/biztrack/pull/8) · Strengthened product matching for existing orders, derived sales from order lines and blocked deletion of products still in use. |
-| Regression cases | [#9](https://github.com/OrigamiW/biztrack/pull/9) · Gave saved product names priority over sample mappings and reset quantities when the final order disappears. |
+Each PR links to the changes I submitted to our course team's fork of BizTrack.
 
-For this standalone demo, I separated the [order calculations](src/orders.mjs) from browser storage and adapted the [table and keyboard controls](src/controls.mjs) for a single page. The [sample ledger](src/ledger.mjs) and [Node tests](tests/) exercise those changes with a small in-memory catalog.
+| PR | What I changed | Patch and base commit |
+| --- | --- | --- |
+| [#1](https://github.com/OrigamiW/biztrack/pull/1/files) | Built [table cells](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/orders.js#L306-L333) with DOM methods and displayed user input through `textContent`. | [Patch](patches/pr-01.patch) · [dd4839b](https://github.com/OrigamiW/biztrack/tree/dd4839b89deaabc8a33a7e191f9a8d514a5e073e) |
+| [#2](https://github.com/OrigamiW/biztrack/pull/2/files) | Made column sorting accessible by keyboard, added visible focus styles and returned focus to the menu button when the [sidebar](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/orders.js#L1-L30) closes. | [Patch](patches/pr-02.patch) · [1a98a9b](https://github.com/OrigamiW/biztrack/tree/1a98a9b588e0cb3a81cc17aecc427f8f4da8627d) |
+| [#8](https://github.com/OrigamiW/biztrack/pull/8/files) | [Recalculated units sold](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/orders.js#L161-L201) from order lines and [blocked deletion](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/products.js#L326-L339) of products with linked orders. | [Patch](patches/pr-08.patch) · [2cd84a7](https://github.com/OrigamiW/biztrack/tree/2cd84a79d45dff755d0d98b13243f69027bd562d) |
+| [#9](https://github.com/OrigamiW/biztrack/pull/9/files) | [Matched orders](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/orders.js#L141-L159) by product ID, then saved name, then sample mapping. [Reset units sold](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/products.js#L111-L130) when the last order is deleted. | [Patch](patches/pr-09.patch) · [e889ee9](https://github.com/OrigamiW/biztrack/tree/e889ee9fe8d5fee74bd529509a8f144fbe1c1828) |
 
-## Run locally
+## Inspect a change locally
 
-From the repository root, run the tests with Node.js 18 or later and serve the page with Python 3.
+Apply each patch to its listed base commit. To inspect PR #9, run these commands from the root of this repository.
 
 ```sh
-node --test
-python3 -m http.server 8000 --bind 127.0.0.1
+git clone https://github.com/OrigamiW/biztrack.git ../biztrack-pr9
+git -C ../biztrack-pr9 switch --detach e889ee9fe8d5fee74bd529509a8f144fbe1c1828
+git -C ../biztrack-pr9 apply --index "$PWD/patches/pr-09.patch"
+git -C ../biztrack-pr9 diff --cached --stat
 ```
 
-Open the [ledger](http://127.0.0.1:8000/). Try deleting the cap while order 1001 still references it. Remove the order, check that the quantity falls to zero, then delete the cap. Reset the sample to start again.
-
-Use Tab to reach the **Order** and **Total** buttons. Enter or Space changes the sort order. Opening the keyboard guide moves focus inside it. Escape closes the guide and returns focus to the button.
+Open `../biztrack-pr9/orders.html` to see the orders page. The [standalone ledger example](examples/ledger/) uses an in-memory catalog to illustrate how deleting an order changes the sales counts.

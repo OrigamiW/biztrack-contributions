@@ -1,0 +1,154 @@
+diff --git a/orders.js b/orders.js
+index 745e06eb6188af32e3bdbf25e404dc8dab4dc8fe..de4684dc8dea3ed892a4304b383f5e6812afa52f 100644
+--- a/orders.js
++++ b/orders.js
+@@ -144,15 +144,18 @@ function findProductForOrder(order) {
+         if (product) return product;
+     }
+ 
++    const nameMatchedProduct = products.find(item =>
++        item.prodName.toLowerCase() === String(order.itemName || "").toLowerCase()
++    );
++    if (nameMatchedProduct) return nameMatchedProduct;
++
+     const mappedProductID = DEFAULT_ORDER_PRODUCT_IDS[order.orderID];
+     if (mappedProductID) {
+         const mappedProduct = products.find(item => item.prodID === mappedProductID);
+         if (mappedProduct) return mappedProduct;
+     }
+ 
+-    return products.find(item =>
+-        item.prodName.toLowerCase() === String(order.itemName || "").toLowerCase()
+-    );
++    return undefined;
+ }
+ 
+ function normaliseOrdersWithProducts() {
+diff --git a/products.js b/products.js
+index 0e2624c09cc027bcb050fa56ffe4235afc0cebef..6d8c1c2c8b362f2175a1a0c136debb49d3682819 100644
+--- a/products.js
++++ b/products.js
+@@ -110,11 +110,6 @@ function productHasLinkedOrders(prodID) {
+ 
+ function syncProductSalesFromOrders() {
+     const orders = getLinkedOrders();
+-
+-    if (orders.length === 0) {
+-        return;
+-    }
+-
+     const soldByProduct = new Map(products.map(product => [product.prodID, 0]));
+ 
+     orders.forEach(order => {
+@@ -145,7 +140,7 @@ function init() {
+                 prodDesc: "Peace embroidered cap",
+                 prodCat: "Hats",
+                 prodPrice: 25.00,
+-                prodSold: 20
++                prodSold: 0
+             },
+             {
+                 prodID: "PD002",
+@@ -153,7 +148,7 @@ function init() {
+                 prodDesc: "Floral lotus printed bottle",
+                 prodCat: "Drinkware",
+                 prodPrice: 48.50,
+-                prodSold: 10
++                prodSold: 0
+             },
+             {
+                 prodID: "PD003",
+@@ -161,7 +156,7 @@ function init() {
+                 prodDesc: "Palestine sweater",
+                 prodCat: "Clothing",
+                 prodPrice: 17.50,
+-                prodSold: 70
++                prodSold: 0
+             },
+             {
+                 prodID: "PD004",
+@@ -169,7 +164,7 @@ function init() {
+                 prodDesc: "Vibes printed poster",
+                 prodCat: "Home decor",
+                 prodPrice: 12.00,
+-                prodSold: 60
++                prodSold: 0
+             },
+             {
+                 prodID: "PD005",
+@@ -177,7 +172,7 @@ function init() {
+                 prodDesc: "Morrocan print pillow case",
+                 prodCat: "Accessories",
+                 prodPrice: 17.00,
+-                prodSold: 40
++                prodSold: 0
+             },
+         ];
+ 
+diff --git a/tests/orders.test.js b/tests/orders.test.js
+index 7abccb551297fa15892a4c39dd19a7d414a3582b..2713b44e1ed358753eb220258894edfd318db036 100644
+--- a/tests/orders.test.js
++++ b/tests/orders.test.js
+@@ -134,27 +134,29 @@ describe("orders.js", () => {
+         expect(document.getElementById("total-revenue").textContent).toContain("totalRevenue");
+     });
+ 
+-    it("window.onload should load orders from localStorage when available", () => {
++    it("window.onload should prefer item-name matching before legacy order ID mapping", () => {
+         localStorage.setItem("bizTrackOrders", JSON.stringify([
+             {
+-                orderID: "2001",
++                orderID: "1001",
+                 orderDate: "2024-05-01",
+-                itemName: "Test Item",
+-                itemPrice: 10,
++                itemName: "Water bottles",
++                itemPrice: 999,
+                 qtyBought: 2,
+-                shipping: 3,
+-                taxes: 1,
+-                orderTotal: 24,
+-                orderStatus: "Pending",
+-                productID: "PD001"
++                shipping: 0,
++                taxes: 0,
++                orderTotal: 1998,
++                orderStatus: "Pending"
+             }
+         ]));
+ 
+         window.onload();
+ 
+-        expect(document.querySelectorAll(".order-row").length).toBe(1);
+-        expect(document.body.textContent).toContain("Baseball caps");
+-        expect(document.getElementById("total-revenue").textContent).toContain("$54.00");
++        const storedOrders = JSON.parse(localStorage.getItem("bizTrackOrders"));
++
++        expect(storedOrders[0].productID).toBe("PD002");
++        expect(storedOrders[0].itemName).toBe("Water bottles");
++        expect(storedOrders[0].itemPrice).toBe(17);
++        expect(storedOrders[0].orderTotal).toBe(34);
+     });
+ 
+     it("populateProductSelect should add product options", () => {
+diff --git a/tests/products.test.js b/tests/products.test.js
+index 66f9aac2128b3e76b17b00165191e2ebb7b0003d..7453eeba2fdc47b487f16b8795e212f0f448c5cd 100644
+--- a/tests/products.test.js
++++ b/tests/products.test.js
+@@ -99,6 +99,16 @@ describe("products.js", () => {
+         expect(document.querySelectorAll(".product-row").length).toBe(5);
+     });
+ 
++    it("init should reset default product sales to zero when there are no linked orders", () => {
++        localStorage.setItem("bizTrackOrders", JSON.stringify([]));
++
++        window.init();
++
++        const storedProducts = JSON.parse(localStorage.getItem("bizTrackProducts"));
++
++        expect(storedProducts.every(product => product.prodSold === 0)).toBe(true);
++    });
++
+     it("init should load products from localStorage when available", () => {
+         localStorage.setItem("bizTrackProducts", JSON.stringify([
+             {
