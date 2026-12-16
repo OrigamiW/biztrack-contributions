@@ -62,7 +62,7 @@ export function bindSidebar(sidebar, toggleButton, closeButton) {
   }
 
   function onKeyDown(event) {
-    if (!sidebar.hidden && event.key === "Escape" && !event.defaultPrevented) {
+    if (!sidebar.hidden && event.key === "Escape" && !event.defaultPrevented && !event.target?.closest?.("dialog[open]")) {
       event.preventDefault();
       close();
     }

@@ -20,6 +20,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 1. Open the [local demo](http://127.0.0.1:8000/). Click the pencil next to order **1001**, set **Qty** to **3** and select **Save**. The arrows show the previous and current values.
 2. Try deleting **Baseball caps** from **Products**. The app keeps the product while order 1001 refers to it.
-3. Delete the order. Units sold and sales both return to zero. You can now delete the product. Select **Reset Sample** to start again.
+3. Delete the order. Units sold and sales both return to zero. You can now delete the product. Open **Help** and select **Reset Sample** to start again.
+
+Select **Export to CSV** to save all current orders. **Dashboard** shows their revenue and sales by category. **Expenses** lists the five sample expenses from the team project.
 
 The [sales calculations](src/orders.mjs) run in memory. To try the [keyboard controls](src/controls.mjs), press Tab to reach a column heading, then Enter or Space to sort. Escape closes the editor or help panel and returns focus to the button that opened it.

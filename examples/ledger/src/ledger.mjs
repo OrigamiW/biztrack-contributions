@@ -3,6 +3,7 @@ import {
   normaliseOrdersWithProducts, syncProductSalesFromOrders,
   productHasLinkedOrders, calculateCategorySales
 } from "./orders.mjs";
+import {downloadOrders} from "./csv.mjs";
 import {labels} from "./labels.mjs";
 
 const byId = id => document.getElementById(id);
@@ -39,7 +40,7 @@ function recalculate() {
   const revenue = orders.reduce((sum, o) => sum + o.orderTotal, 0);
   const merch = Object.values(categories).reduce((sum, value) => sum + value, 0);
   totals = {
-    revenue, merch, extras: orders.reduce((sum, o) => sum + o.shipping + o.taxes, 0),
+    revenue, merch, categories, extras: orders.reduce((sum, o) => sum + o.shipping + o.taxes, 0),
     sold: new Map(products.map(p => [p.prodID, p.prodSold]))
   };
 }
@@ -55,20 +56,6 @@ function showChange(node, before, after, format = String) {
     node.append(old);
   }
   node.append(format(after));
-}
-
-function action(label, icon, handler) {
-  const button = createIconButton(label, icon, handler);
-  button.querySelector("i").append(makeIcon(icon));
-  return button;
-}
-
-function makeIcon(id) {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  const use = document.createElementNS(svg.namespaceURI, "use");
-  use.setAttribute("href", "#" + id);
-  svg.append(use);
-  return svg;
 }
 
 function columns(table, fields) {
@@ -151,8 +138,8 @@ function render() {
     status.className = "status";
     status.textContent = text.pending;
     const row = addRow(lines, orderFields, values, [
-      action(text.editOrder + o.orderID, "edit", event => openForm(o, event.currentTarget)),
-      action(text.deleteOrder + o.orderID, "trash", () => removeOrder(o.orderID))
+      createIconButton(text.editOrder + o.orderID, "edit", event => openForm(o, event.currentTarget)),
+      createIconButton(text.deleteOrder + o.orderID, "trash", () => removeOrder(o.orderID))
     ]);
     row.cells[orderFields.indexOf("orderStatus")].replaceChildren(status);
   }
@@ -165,7 +152,7 @@ function render() {
     const oldSold = previous?.sold.get(p.prodID);
     const row = addRow(stock, productFields, {
       ...p, prodName: translate(p.prodName), prodCat: translate(p.prodCat), prodPrice: money(p.prodPrice)
-    }, [action(text.deleteItem + translate(p.prodName), "trash", () => removeProduct(p))]);
+    }, [createIconButton(text.deleteItem + translate(p.prodName), "trash", () => removeProduct(p))]);
     showChange(row.cells[productFields.indexOf("prodSold")], oldSold, p.prodSold);
     showChange(row.cells[productFields.indexOf("sales")],
       oldSold == null ? null : oldSold * p.prodPrice, p.sales, money);
@@ -194,7 +181,7 @@ function removeProduct(product) {
   recalculate();
   render();
   announce(text.deleted(name));
-  (byId("stock").querySelector("button") || byId("reset")).focus({preventScroll: true});
+  (byId("stock").querySelector("button") || toggle).focus({preventScroll: true});
 }
 
 function openForm(order, button) {
@@ -259,7 +246,7 @@ function setLanguage(lang) {
   document.querySelectorAll("[data-text]").forEach(el => el.textContent = text[el.dataset.text]);
   document.querySelectorAll("button[data-label], input[data-label]").forEach(el => el.setAttribute("aria-label", text[el.dataset.label]));
   const chinese = lang === "zh-CN";
-  byId("language").lang = chinese ? "en" : "zh-CN";
+  byId("language").dataset.locale = chinese ? "en" : "zh-CN";
   byId("language").textContent = chinese ? "English" : "中文";
   search.placeholder = text.search;
   columns("order", orderFields);
@@ -280,40 +267,80 @@ function selectSection(section) {
     else link.removeAttribute("aria-current");
   }
 }
-showMenu(!narrow.matches);
-narrow.addEventListener("change", () => showMenu(!narrow.matches));
+let removeMobileMenu;
+function configureMenu() {
+  removeMobileMenu?.();
+  removeMobileMenu = null;
+  if (narrow.matches) {
+    removeMobileMenu = bindSidebar(sidebar, toggle, byId("hide-nav"));
+  } else {
+    showMenu(true);
+  }
+}
+configureMenu();
+narrow.addEventListener("change", configureMenu);
 toggle.addEventListener("click", () => {
-  showMenu(sidebar.hidden);
-  if (!sidebar.hidden && narrow.matches) byId("hide-nav").focus();
-});
-byId("hide-nav").addEventListener("click", () => {
-  showMenu(false);
-  toggle.focus();
+  if (!narrow.matches) showMenu(sidebar.hidden);
 });
 for (const link of sidebar.querySelectorAll("a")) {
   link.addEventListener("click", () => {
-    if (narrow.matches) showMenu(false);
+    if (narrow.matches) byId("hide-nav").click();
     byId(link.hash.slice(1)).focus();
   });
 }
 for (const id of ["orders", "products"]) {
   byId(id).addEventListener("focusin", () => selectSection(id));
 }
-bindSidebar(byId("help"), byId("guide"), byId("close"));
+// The expense panel uses the five sample transactions in BizTrack's finances.js.
+const expenses = {rent: 100, fulfillment: 35, utilities: 120, supplies: 180, other: 20};
+const details = byId("details");
+
+function listValues(id, pairs) {
+  byId(id).replaceChildren(...pairs.flatMap(([key, value]) => {
+    const term = document.createElement("dt");
+    const amount = document.createElement("dd");
+    term.textContent = translate(key);
+    amount.textContent = value;
+    return [term, amount];
+  }));
+}
+
+function showDetails(panel) {
+  byId("panel-title").textContent = text[panel];
+  for (const item of details.querySelectorAll("div")) item.hidden = item.id !== panel;
+  if (panel === "dashboard") {
+    listValues("summary", [["orders", orders.length], ["revenue", money(totals.revenue)],
+      ["merch", money(totals.merch)], ["extras", money(totals.extras)]]);
+    listValues("category-sales", Object.entries(totals.categories).map(([key, value]) => [key, money(value)]));
+    if (!orders.length) byId("category-sales").textContent = text.empty;
+  }
+  if (panel === "expenses") {
+    const total = Object.values(expenses).reduce((sum, value) => sum + value, 0);
+    listValues("outgoings", [...Object.entries(expenses), ["totalExpenses", total]]
+      .map(([key, value]) => [key, money(value)]));
+  }
+  details.showModal();
+}
+
+for (const button of sidebar.querySelectorAll("[data-panel]")) {
+  button.addEventListener("click", () => showDetails(button.dataset.panel));
+}
 document.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || event.defaultPrevented) return;
-  if (narrow.matches && !sidebar.hidden) byId("hide-nav").click();
-  else if (!form.hidden) closeForm(true);
+  if (event.key === "Escape" && !event.defaultPrevented && !details.open && !form.hidden) closeForm(true);
 });
+byId("export").addEventListener("click", () => downloadOrders(orders));
 byId("language").addEventListener("click", () => {
-  setLanguage(byId("language").lang);
+  setLanguage(byId("language").dataset.locale);
   if (!form.hidden) byId("submit").textContent = editing ? text.save : text.add;
   render();
   if (narrow.matches) byId("hide-nav").click();
 });
 byId("new-order").addEventListener("click", event => openForm(null, event.currentTarget));
 byId("reset").addEventListener("click", () => {
+  details.close();
+  if (narrow.matches && !sidebar.hidden) byId("hide-nav").click();
   reset();
+  byId("orders").focus();
   announce(text.restored);
 });
 byId("cancel").addEventListener("click", () => closeForm(true));
