@@ -2,56 +2,91 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Order ledger · BizTrack</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders · BizTrack</title>
   <link rel="stylesheet" href="ledger.css">
   <script type="module" src="src/ledger.mjs"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to ledger</a>
-  <header><strong><span aria-hidden="true">▥</span> BizTrack</strong>
-    <button id="guide">Keyboard guide</button></header>
-  <aside hidden id="help" aria-label="Keyboard guide">
-    <button id="close">Close</button>
-    <h2>Keyboard guide</h2>
-    <p>Tab moves between controls. Press Enter or Space to sort a column or remove an order. Escape closes this guide and returns to the guide button.</p>
-  </aside>
-  <main id="main">
-    <div class="heading"><div><small>SALES / SAMPLE STORE</small><h1>Order ledger</h1></div>
-    <button id="reset">Reset sample</button></div>
-    <dl>
-      <div><dt>Order revenue</dt><dd id="revenue"></dd></div>
-      <div><dt>Merchandise</dt><dd id="merch"></dd></div>
-      <div><dt>Shipping &amp; tax</dt><dd id="extras"></dd></div>
-    </dl>
-    <section>
-      <h2>Orders</h2>
-      <p>Revenue includes shipping and tax. Sales by category count the products alone.</p>
-      <form id="add">
-        <label>Product<select id="product"></select></label>
-        <label>Quantity<input type="number" min="1" max="99" step="1" value="2" id="quantity" required></label>
-        <label>Shipping ($)<input type="number" min="0" max="999" step="0.01" value="3" id="shipping" required></label>
-        <label>Tax ($)<input type="number" min="0" max="999" step="0.01" value="1" id="tax" required></label>
-        <button class="primary" id="submit">Add order</button>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="bars" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="3"/><path d="m16 16 6 6" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
+    <symbol id="cart" viewBox="0 0 28 24"><path d="M1 1h5q1 0 1.3 1.2L7.7 4H26q1.6 0 1 2l-3 8q-.4 1-1.6 1H10l.4 2H23a1.4 1.4 0 0 1 0 2.8H9.5c-.9 0-1.4-.3-1.7-1.4L5 3.8H1a1.4 1.4 0 0 1 0-2.8Z"/><circle cx="10" cy="22" r="2"/><circle cx="22" cy="22" r="2"/></symbol>
+    <symbol id="dolly" viewBox="0 0 24 24"><g transform="rotate(-16 12 12)"><path d="M2 1h3q1 0 1 1v15h16a1.4 1.4 0 0 1 0 2.8H4q-1 0-1-1V4H2a1.5 1.5 0 0 1 0-3ZM8 5h5v4.5h3V5h5v10H8Z"/><circle cx="6.5" cy="21.2" r="2.8"/></g></symbol>
+    <symbol id="help-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M9 9a3.1 3.1 0 1 1 5.1 2.4C12.8 12.4 12 12.5 12 14" stroke="#262626" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="12" cy="17.5" r="1.4" fill="#262626"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="M12 5H5a2 2 0 0 0-2 2v12q0 2 2 2h12q2 0 2-2v-7" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><path d="m8 16 1-4 9-9 4 4-9 9-5 1Zm11-14 1-1q1-1 2 0l2 2q1 1 0 2l-1 1Z"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 4h5l1-2h6l1 2h5v3H3Zm2 4h14l-.8 13a1.5 1.5 0 0 1-1.5 1.4H7.3A1.5 1.5 0 0 1 5.8 21Z"/><path d="M9.6 10v9m4.8-9v9" stroke="white" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main" data-text="skip">Skip to orders</a>
+  <nav id="sidebar" class="sidebar" aria-label="BizTrack">
+    <div class="logo"><a href="#orders"><b>B</b>BizTrack</a>
+      <button id="hide-nav" type="button" data-label="closeNav">×</button>
+    </div>
+    <div class="menu">
+      <a href="#products"><svg aria-hidden="true"><use href="#dolly"/></svg><span data-text="products">Products</span></a>
+      <a href="#orders" aria-current="location"><svg aria-hidden="true"><use href="#cart"/></svg><span data-text="orders">Orders</span></a>
+      <button id="guide" type="button"><svg aria-hidden="true"><use href="#help-icon"/></svg><span data-text="help">Help</span></button>
+    </div>
+    <button type="button" id="language" lang="zh-CN">中文</button>
+  </nav>
+  <main id="main" tabindex="-1">
+    <header class="header-wrapper">
+      <button type="button" id="toggle" aria-controls="sidebar" data-label="menu"><svg aria-hidden="true"><use href="#bars"/></svg></button>
+      <h1 data-text="orders">Orders</h1>
+      <label class="search-box">
+        <svg aria-hidden="true"><use href="#search"/></svg>
+        <input id="searchInput" type="search" data-label="searchOrders" placeholder="Search">
+      </label>
+    </header>
+    <section id="orders" aria-labelledby="orders-title" tabindex="-1">
+      <div class="product-title">
+        <h2 id="orders-title" data-text="orders">Orders</h2>
+        <div class="order-button">
+          <button type="button" id="new-order" data-text="add">Add Order</button>
+          <button type="button" id="reset" data-text="reset">Reset Sample</button>
+        </div>
+      </div>
+      <form id="add" hidden>
+        <div class="fields">
+          <label><span data-text="product">Product</span><select id="product" required></select></label>
+          <label><span data-text="qtyBought">Qty</span><input id="quantity" required type="number" min="1" max="99" step="1" value="1"></label>
+          <label><span data-text="shipping">Shipping fee</span> ($)<input id="shipping" required type="number" min="0" max="999" step="0.01" value="0"></label>
+          <label><span data-text="taxes">Taxes</span> ($)<input id="tax" required type="number" min="0" max="999" step="0.01" value="0"></label>
+        </div>
+        <div class="form-actions">
+          <button id="submit" type="submit" data-text="save">Save</button>
+          <button id="cancel" type="button" data-text="cancel">Cancel</button>
+        </div>
       </form>
-      <div class="scroll">
-        <table aria-label="Orders">
-          <thead><tr><th scope="col" id="byID"></th><th scope="col">Product</th><th scope="col">Qty</th><th id="byTotal" scope="col"></th><th scope="col">Remove</th></tr></thead>
+      <div class="table-container">
+        <table aria-labelledby="orders-title">
+          <thead><tr id="order-head"></tr></thead>
           <tbody id="lines"></tbody>
         </table>
       </div>
-      <p role="status" id="message">Order 1001 links to the cap by its saved name.</p>
+      <div class="totals" aria-live="polite" aria-atomic="true">
+        <span><span data-text="revenue">Total Revenue</span><strong id="revenue"></strong></span>
+        <span><span data-text="merch">Merchandise</span><strong id="merch"></strong></span>
+        <span><span data-text="extras">Shipping &amp; Tax</span><strong id="extras"></strong></span>
+      </div>
     </section>
-    <section>
-      <h2>Products</h2>
-      <p>Remove a product’s orders before deleting it from the catalog.</p>
-      <div class="scroll">
-        <table aria-label="Products and sales by category">
-          <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Sold</th><th scope="col">Sales</th><th scope="col">Delete</th></tr></thead>
+    <section id="products" aria-labelledby="products-title" tabindex="-1">
+      <div class="product-title">
+        <h2 id="products-title" data-text="products">Products</h2>
+        <p id="message" role="status"></p>
+      </div>
+      <div class="table-container">
+        <table aria-labelledby="products-title">
+          <thead><tr id="product-head"></tr></thead>
           <tbody id="stock"></tbody>
         </table>
       </div>
     </section>
+    <aside hidden id="help" aria-labelledby="guide-title">
+      <button id="close" type="button" data-text="close">Close</button>
+      <h2 id="guide-title" data-text="guide">Keyboard guide</h2>
+      <p data-text="instructions"></p>
+    </aside>
   </main>
 </body>
 </html>

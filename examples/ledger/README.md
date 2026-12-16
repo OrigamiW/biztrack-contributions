@@ -1,16 +1,16 @@
-# Supplementary example · Order ledger
+# BizTrack · How an order edit changes sales
 
 [Back to BizTrack](../../README.md) · [Simplified Chinese](README.zh-CN.md)
 
-This single-page example uses an in-memory catalog to illustrate [product matching and sales calculations](src/orders.mjs) and [keyboard controls](src/controls.mjs).
+This interactive example puts the order and product tables on one screen. It starts with [sample order 1001 from BizTrack](https://github.com/OrigamiW/biztrack/blob/6fe9b3100a5fd9efdbfa2e5dfbd5dfe7377075c0/orders.js#L61-L101), so you can see how [recalculating units sold](../../patches/pr-08.patch) affects a single product.
 
-A customer orders two caps at \$12 each, pays \$3 for shipping and \$1 in tax. The order brings in **\$28**, while hats account for **\$24** in merchandise sales. The ledger keeps those totals separate and recalculates units sold whenever an order changes.
+Change the quantity from **2 to 3** and save. At \$25 per cap, merchandise sales rise from **\$50 to \$75**. Shipping stays at \$2.50 and tax at \$9, so the order total rises from **\$61.50 to \$86.50**.
 
-![Order 1001 with two caps, \$28 in revenue and \$24 in category sales](images/ledger.png)
+![Order 1001 after the edit. The product row shows sales rising from two caps to three.](images/ledger.png)
 
-## Run locally
+## Try the example
 
-From the repository root, run the following commands with Node.js 18 or later and Python 3.
+Run these commands from the repository root. The tests use Node.js 18 or later. Python 3 serves the page locally.
 
 ```sh
 cd examples/ledger
@@ -18,6 +18,8 @@ node --test
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open the [ledger](http://127.0.0.1:8000/). Try deleting the cap while order 1001 still references it. Remove the order, check that the quantity falls to zero, then delete the cap. Reset the sample to start again.
+1. Open the [local demo](http://127.0.0.1:8000/). Click the pencil next to order **1001**, set **Qty** to **3** and select **Save**. The arrows show the previous and current values.
+2. Try deleting **Baseball caps** from **Products**. The app keeps the product while order 1001 refers to it.
+3. Delete the order. Units sold and sales both return to zero. You can now delete the product. Select **Reset Sample** to start again.
 
-Use Tab to reach the **Order** and **Total** buttons. Enter or Space changes the sort order. Opening the keyboard guide moves focus inside it. Escape closes the guide and returns focus to the button.
+The [sales calculations](src/orders.mjs) run in memory. To try the [keyboard controls](src/controls.mjs), press Tab to reach a column heading, then Enter or Space to sort. Escape closes the editor or help panel and returns focus to the button that opened it.
